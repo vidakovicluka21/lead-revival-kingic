@@ -28,11 +28,11 @@ A tiny script in the head adds `html.no-splash` before paint when the hash conta
 These are derived from the `MAIL` array. Do not hardcode a second set of totals.
 
 - Emails sent stay at 164.
-- Nine revived threads. Amounts sum to 100440.
-- Two of those arrive later: Stjepan 8920, Elena 5640.
-- Before those two: 7 revived, revenue 85880.
-- After Stjepan: 8 and 94800.
-- Final: 9 and 100440.
+- Nine revived threads. Amounts sum to 130700.
+- Two of those arrive later: Stjepan 12400, Elena 7800.
+- Before those two: 7 revived, revenue 110500.
+- After Stjepan: 8 and 122900.
+- Final: 9 and 130700.
 - The six follow-ups have no euro amount. A waiting mail must not contain `€`.
 - On arrival, counters snap to `targets()`. They must not tween through a wrong total.
 - `window.__audit` must stay `[]`. `audit()` checks the revived count, the sum, and that each revived body plus quote contains the formatted amount.
@@ -75,7 +75,7 @@ Until that exists, update production only with Wrangler from this folder. The ma
 
 `lead-revival-en.png`, `lead-revival-hr.png`, `lead-revival-en.gif`, and `lead-revival-hr.gif` are stale. They show the old warm palette, from before Satoshi, the splash, the thread layout, the composer, and the mobile layout. Do not regenerate them unless Luka asks.
 
-If he does: PNG under 300 KB, cards plus the top of the inbox, one per language, from the still hash. GIF 600 px wide, 6–8 seconds, under 1 MB, one per language. The first GIF frame must already show the real pre-arrival numbers (164 / 7 / 85880), not zero. Still and gif hashes must not show the splash or the language switch. Capture that worked before: Playwright with installed Edge (`channel="msedge"`), Pillow, and the imageio-ffmpeg binary. PowerShell rejects `&&` and `\"` inside `python -c`. Write a `.py` file, run it, delete it.
+If he does: PNG under 300 KB, cards plus the top of the inbox, one per language, from the still hash. GIF 600 px wide, 6–8 seconds, under 1 MB, one per language. The first GIF frame must already show the real pre-arrival numbers (164 / 7 / 110500), not zero. Still and gif hashes must not show the splash or the language switch. Capture that worked before: Playwright with installed Edge (`channel="msedge"`), Pillow, and the imageio-ffmpeg binary. PowerShell rejects `&&` and `\"` inside `python -c`. Write a `.py` file, run it, delete it.
 
 ## Leave alone unless asked
 

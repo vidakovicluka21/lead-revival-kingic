@@ -1,0 +1,1644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lead Revival</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2301293A'/%3E%3Cpath fill='%236FE7DF' d='M8 13h16v8.8a1.6 1.6 0 0 1-1.6 1.6H9.6A1.6 1.6 0 0 1 8 21.8V13z'/%3E%3Cpath fill='none' stroke='%2301293A' stroke-width='1.6' stroke-linejoin='round' d='M8.5 13.4 16 19.2l7.5-5.8'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --ink: #0d1f28;
+    --muted: #4e6570;
+    --faint: rgba(13, 31, 40, 0.45);
+    --line: rgba(0, 53, 71, 0.12);
+    --line-soft: rgba(0, 53, 71, 0.08);
+    --paper: #ffffff;
+    --canvas: #f4f8f9;
+    --sidebar: #f7fbfb;
+    --green: #003547;
+    --green-soft: rgba(111, 231, 223, 0.38);
+    --green-wash: rgba(111, 231, 223, 0.22);
+    --money-bg: rgba(111, 231, 223, 0.16);
+    --money-line: rgba(0, 53, 71, 0.12);
+    --stone: #4e6570;
+    --stone-bg: rgba(0, 53, 71, 0.06);
+    --logo: #01293a;
+    --cyan: #6fe7df;
+    --teal-mid: #23737c;
+    --serif: "Satoshi", sans-serif;
+    --sans: "Satoshi", sans-serif;
+  }
+  @font-face {
+    font-family: "Satoshi";
+    src: url("fonts/Satoshi-Variable.woff2") format("woff2");
+    font-weight: 300 900;
+    font-display: swap;
+    font-style: normal;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  body { overflow: hidden; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  ::selection { background: rgba(111, 231, 223, 0.55); }
+  #app {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .top {
+    height: 56px;
+    flex: none;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 16px;
+    padding: 0 20px;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+  }
+  .brand-wrap { display: flex; align-items: center; gap: 16px; min-width: 0; }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .mark { flex: none; display: block; }
+  .word { font-size: 16px; font-weight: 650; letter-spacing: -0.03em; line-height: 1.1; }
+  .word .rev { color: var(--green); }
+  .firm { margin-top: 2px; font-size: 12px; color: var(--faint); line-height: 1.1; }
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 28px;
+    padding: 0 10px 0 9px;
+    border-radius: 999px;
+    background: var(--green-soft);
+    color: var(--green);
+    font-size: 12.5px;
+    font-weight: 650;
+    white-space: nowrap;
+  }
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--teal-mid);
+    flex: none;
+  }
+  body[data-frame="live"] .dot { animation: pulse 2.4s ease-in-out infinite; }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+  .search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 340px;
+    height: 36px;
+    padding: 0 12px;
+    background: var(--canvas);
+    border-radius: 8px;
+    border: 1px solid transparent;
+  }
+  .search:focus-within { background: var(--paper); border-color: rgba(0, 53, 71, 0.22); }
+  .search input {
+    width: 100%;
+    border: 0;
+    outline: none;
+    background: transparent;
+    font-size: 13.5px;
+  }
+  .search input::placeholder { color: var(--faint); }
+  .right {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+  }
+  .today { color: var(--faint); font-size: 13px; white-space: nowrap; }
+  .langs {
+    display: flex;
+    padding: 3px;
+    background: rgba(0, 53, 71, 0.06);
+    border-radius: 9px;
+    gap: 2px;
+  }
+  .langs button {
+    border: 0;
+    background: transparent;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--muted);
+    padding: 5px 9px;
+    border-radius: 7px;
+  }
+  .langs button.on {
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: 0 1px 2px rgba(1, 41, 58, 0.08);
+  }
+  body[data-frame="still"] .langs,
+  body[data-frame="gif"] .langs { display: none; }
+  .cards-wrap { padding: 12px 20px 8px; flex: none; }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .card {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px 16px 11px;
+  }
+  .card.money { background: var(--money-bg); border-color: var(--money-line); }
+  .card h2 {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    line-height: 1.3;
+  }
+  .num {
+    margin: 6px 0 4px;
+    font-family: var(--serif);
+    font-size: 34px;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: var(--green);
+  }
+  .sub {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--faint);
+    min-height: 1.2em;
+    transition: opacity 400ms ease;
+  }
+  body[data-frame="live"] .sub { opacity: 0; }
+  body[data-frame="live"] .sub.on { opacity: 1; }
+  .card.tick { background: var(--green-wash); }
+  .mail {
+    margin: 0 16px 12px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--paper);
+    flex: 1;
+    min-height: 0;
+    display: flex;
+  }
+  .sidebar {
+    width: 220px;
+    flex: none;
+    background: var(--sidebar);
+    border-right: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    padding: 12px 10px 10px;
+    min-height: 0;
+  }
+  .nav {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    gap: 8px;
+    border: 0;
+    background: transparent;
+    text-align: left;
+    font-size: 14px;
+    color: var(--ink);
+    padding: 8px 10px;
+    border-radius: 8px;
+  }
+  .nav:hover { background: rgba(0, 53, 71, 0.04); }
+  .nav.on { background: var(--paper); font-weight: 650; box-shadow: inset 0 0 0 1px var(--line); }
+  .nav .count {
+    margin-left: auto;
+    color: var(--green);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    font-size: 13px;
+  }
+  .side-foot { margin-top: auto; padding: 12px 10px 6px; border-top: 1px solid var(--line); }
+  .side-label {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--faint);
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .co { font-size: 13.5px; font-weight: 650; }
+  .em, .city { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .side-note { margin: 10px 0 0; font-size: 12.5px; color: var(--faint); line-height: 1.4; }
+  .list {
+    width: 432px;
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    border-right: 1px solid var(--line);
+    background: var(--paper);
+  }
+  .list-head { padding: 10px 16px 8px; border-bottom: 1px solid var(--line); flex: none; }
+  .list-title { font-size: 14px; font-weight: 700; }
+  .list-sub { margin-top: 2px; font-size: 12px; color: var(--faint); }
+  .list-scroll { flex: 1; overflow: auto; min-height: 0; }
+  .list-scroll::-webkit-scrollbar { width: 12px; }
+  .list-scroll::-webkit-scrollbar-thumb {
+    background: rgba(0, 53, 71, 0.16);
+    border-radius: 99px;
+    border: 3px solid var(--paper);
+  }
+  .row {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    column-gap: 10px;
+    row-gap: 1px;
+    padding: 10px 14px 11px;
+    border: 0;
+    border-bottom: 1px solid var(--line-soft);
+    background: transparent;
+    text-align: left;
+  }
+  .row:hover { background: rgba(0, 53, 71, 0.035); }
+  .row.selected { background: var(--green-wash); box-shadow: inset 3px 0 0 var(--teal-mid); }
+  .row:focus { outline: none; }
+  .row:focus-visible { outline: 2px solid var(--teal-mid); outline-offset: -2px; }
+  .row.is-hidden { display: none; }
+  .row.arriving { animation: arrive 480ms cubic-bezier(.16, 1, .3, 1); }
+  @keyframes arrive {
+    from { opacity: 0; transform: translateY(-12px); }
+    to { opacity: 1; transform: none; }
+  }
+  .avatar {
+    grid-row: 1 / span 3;
+    width: 36px;
+    height: 36px;
+    margin-top: 2px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+  .avatar.lg { width: 40px; height: 40px; font-size: 13px; margin: 0; }
+  .row-top { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .who {
+    font-size: 14px;
+    font-weight: 650;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+  .tag {
+    flex: none;
+    color: var(--green);
+    background: var(--green-soft);
+    border-radius: 999px;
+    padding: 1px 7px 2px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 16px;
+  }
+  .tag.wait { color: var(--stone); background: var(--stone-bg); }
+  .time {
+    margin-left: auto;
+    flex: none;
+    color: var(--faint);
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+  }
+  .subj, .snip {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+  .subj { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+  .row.wait .subj { font-weight: 500; color: var(--muted); }
+  .snip-line { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+  .snip { flex: 1; font-size: 13px; color: var(--muted); }
+  .amt {
+    flex: none;
+    color: var(--green);
+    font-size: 13px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+  .empty { padding: 28px 16px; color: var(--faint); font-size: 14px; }
+  .empty.is-hidden { display: none; }
+  .reader {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    background: var(--paper);
+  }
+  .reader-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 22px 32px 16px;
+  }
+  .reader-scroll::-webkit-scrollbar { width: 12px; }
+  .reader-scroll::-webkit-scrollbar-thumb {
+    background: rgba(0, 53, 71, 0.16);
+    border-radius: 99px;
+    border: 3px solid var(--paper);
+  }
+  .r-subject {
+    margin: 2px 0 16px;
+    font-size: 22px;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+  .thread { max-width: 680px; display: flex; flex-direction: column; gap: 12px; }
+  .msg {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px 16px 4px;
+    background: var(--paper);
+  }
+  .msg.firm { background: var(--canvas); }
+  .msg.client { box-shadow: inset 3px 0 0 var(--teal-mid); }
+  .msg-top { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+  .msg-name {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 14.5px;
+    font-weight: 700;
+  }
+  .msg-meta { margin-top: 2px; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .role {
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 16px;
+    padding: 1px 7px 2px;
+    border-radius: 999px;
+  }
+  .role.us { color: var(--teal-mid); background: rgba(35, 115, 124, 0.14); }
+  .role.them { color: #01293a; background: var(--green-soft); }
+  .avatar.sm { width: 32px; height: 32px; margin: 0; font-size: 11px; flex: none; }
+  .avatar.firm-av { background: #01293a; color: #6fe7df; }
+  .msg p { margin: 0 0 10px; font-size: 15px; line-height: 1.55; }
+  .msg.firm p { font-size: 14px; color: var(--muted); }
+  .msg.client p { color: var(--ink); }
+  .msg b, .snip b { font-weight: 700; color: var(--green); }
+  .waiting-note {
+    max-width: 680px;
+    margin: 12px 0 0;
+    padding: 8px 12px;
+    background: rgba(0, 53, 71, 0.05);
+    border-radius: 8px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .composer {
+    flex: none;
+    border-top: 1px solid var(--line);
+    padding: 10px 24px 12px;
+    background: var(--paper);
+  }
+  .composer-label { font-size: 12.5px; font-weight: 700; margin-bottom: 8px; }
+  .suggests { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .suggest {
+    border: 1px solid var(--line);
+    background: var(--canvas);
+    color: var(--green);
+    border-radius: 999px;
+    padding: 5px 10px;
+    font-size: 12.5px;
+    font-weight: 650;
+  }
+  .suggest:hover, .suggest.on {
+    background: var(--green-wash);
+    border-color: rgba(35, 115, 124, 0.45);
+  }
+  .composer textarea {
+    display: block;
+    width: 100%;
+    min-height: 76px;
+    max-height: 160px;
+    resize: vertical;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 12px;
+    background: var(--canvas);
+    line-height: 1.5;
+  }
+  .composer textarea:focus {
+    outline: 2px solid rgba(35, 115, 124, 0.4);
+    border-color: transparent;
+  }
+  .composer-bar { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+  .composer-from { font-size: 12px; color: var(--faint); }
+  .send {
+    margin-left: auto;
+    border: 0;
+    background: #01293a;
+    color: #fff;
+    font-weight: 700;
+    font-size: 13.5px;
+    border-radius: 999px;
+    padding: 8px 16px;
+  }
+  .send:disabled { opacity: 0.35; cursor: default; }
+  .send:not(:disabled):hover { background: #003547; }
+  .msg.just-sent { animation: openMail 420ms cubic-bezier(.16, 1, .3, 1) both; }
+
+  body[data-frame="gif"] {
+    width: 600px;
+    height: 760px;
+    overflow: hidden;
+  }
+  body[data-frame="gif"] #app { width: 600px; height: 760px; }
+  body[data-frame="gif"] .top {
+    height: 52px;
+    display: flex;
+    padding: 0 12px;
+    gap: 10px;
+  }
+  body[data-frame="gif"] .search { display: none; }
+  body[data-frame="gif"] .status { font-size: 12px; }
+  body[data-frame="gif"] .cards-wrap { padding: 10px 12px 8px; }
+  body[data-frame="gif"] .cards { gap: 8px; }
+  body[data-frame="gif"] .card { padding: 10px 10px 9px; border-radius: 8px; }
+  body[data-frame="gif"] .card h2 {
+    font-size: 11.5px;
+    min-height: 2.5em;
+    display: flex;
+    align-items: flex-end;
+  }
+  body[data-frame="gif"] .num { font-size: 26px; margin: 6px 0 4px; }
+  body[data-frame="gif"] .sub { font-size: 11px; }
+  body[data-frame="gif"] .mail {
+    margin: 0 10px 10px;
+    flex-direction: column;
+    border-radius: 10px;
+  }
+  body[data-frame="gif"] .sidebar { display: none; }
+  body[data-frame="gif"] .list {
+    width: auto;
+    flex: none;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  body[data-frame="gif"] .list-head { padding: 8px 12px 7px; }
+  body[data-frame="gif"] .list-scroll { height: 292px; flex: none; overflow: hidden; }
+  body[data-frame="gif"] .row { height: 73px; padding: 8px 12px; }
+  body[data-frame="gif"] .reader { display: block; overflow: hidden; }
+  body[data-frame="gif"] .reader-scroll { padding: 12px 14px 10px; overflow: hidden; }
+  body[data-frame="gif"] .composer { display: none; }
+  body[data-frame="gif"] .r-subject { font-size: 16px; margin: 0 0 8px; }
+  body[data-frame="gif"] .msg.firm,
+  body[data-frame="gif"] .waiting-note { display: none; }
+  body[data-frame="gif"] .msg { padding: 8px 10px 2px; }
+  body[data-frame="gif"] .msg-top { margin-bottom: 6px; }
+  body[data-frame="gif"] .msg p { font-size: 13.5px; line-height: 1.4; margin-bottom: 6px; }
+  body[data-frame="gif"] .card,
+  body[data-frame="gif"] .sub { transition: none; }
+
+  #splash {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    display: grid;
+    place-items: center;
+    background: #01293a;
+    color: #fff;
+  }
+  html.no-splash #splash { display: none; }
+  #splash.out { animation: splashOut 480ms cubic-bezier(.76, 0, .24, 1) forwards; pointer-events: none; }
+  @keyframes splashOut {
+    to { opacity: 0; visibility: hidden; }
+  }
+  .splash-inner { text-align: center; width: min(420px, calc(100% - 48px)); }
+  .splash-mark svg { width: 72px; height: 72px; }
+  .splash-mark { animation: splashIn 700ms cubic-bezier(.16, 1, .3, 1) both; }
+  .splash-word {
+    margin-top: 18px;
+    font-size: 42px;
+    font-weight: 500;
+    letter-spacing: -0.045em;
+    line-height: 1;
+    animation: splashIn 700ms 80ms cubic-bezier(.16, 1, .3, 1) both;
+  }
+  .splash-word span { color: #6fe7df; }
+  .splash-line {
+    margin: 12px 0 28px;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 15px;
+    animation: splashIn 700ms 140ms cubic-bezier(.16, 1, .3, 1) both;
+  }
+  #splash-go {
+    border: 0;
+    background: #fff;
+    color: #003547;
+    font-weight: 650;
+    font-size: 15px;
+    padding: 12px 32px;
+    border-radius: 999px;
+    animation: splashIn 700ms 200ms cubic-bezier(.16, 1, .3, 1) both;
+  }
+  #splash-go:hover { transform: translateY(-1px); }
+  .splash-langs {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 22px;
+    animation: splashIn 700ms 260ms cubic-bezier(.16, 1, .3, 1) both;
+  }
+  .splash-langs button {
+    border: 0;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.45);
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    padding: 6px 8px;
+  }
+  .splash-langs button.on { color: #fff; }
+  @keyframes splashIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: none; }
+  }
+  body.reveal .top { animation: rise 620ms cubic-bezier(.16, 1, .3, 1) both; }
+  body.reveal .card { animation: rise 640ms cubic-bezier(.16, 1, .3, 1) both; }
+  body.reveal .card:nth-child(2) { animation-delay: 70ms; }
+  body.reveal .card:nth-child(3) { animation-delay: 140ms; }
+  body.reveal .mail { animation: rise 700ms 120ms cubic-bezier(.16, 1, .3, 1) both; }
+  body.reveal .row:not(.is-hidden) { animation: rowIn 520ms cubic-bezier(.16, 1, .3, 1) both; }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes rowIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+  .reader.is-opening .r-subject,
+  .reader.is-opening .msg,
+  .reader.is-opening .waiting-note,
+  .reader.is-opening .composer {
+    animation: openMail 420ms cubic-bezier(.16, 1, .3, 1) both;
+  }
+  .reader.is-opening .msg.firm { animation-delay: 50ms; }
+  .reader.is-opening .msg.client { animation-delay: 110ms; }
+  .reader.is-opening .waiting-note { animation-delay: 90ms; }
+  .reader.is-opening .composer { animation-delay: 140ms; }
+  @keyframes openMail {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+  }
+  .list-scroll.filtering { animation: fadeList 280ms ease; }
+  @keyframes fadeList {
+    from { opacity: 0.4; }
+    to { opacity: 1; }
+  }
+</style>
+</head>
+<body>
+<div id="splash">
+  <div class="splash-inner">
+    <div class="splash-mark"><svg viewBox="0 0 32 32" width="72" height="72" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#6FE7DF"/><path fill="#01293A" d="M8 13h16v8.8a1.6 1.6 0 0 1-1.6 1.6H9.6A1.6 1.6 0 0 1 8 21.8V13z"/><path fill="none" stroke="#01293A" stroke-width="1.6" stroke-linejoin="round" d="M8.5 13.4 16 19.2l7.5-5.8"/><path fill="none" stroke="#01293A" stroke-width="1.7" stroke-linecap="round" d="M20 9.1c1.5.9 2.4 2.1 2.5 3.5"/><path fill="none" stroke="#01293A" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M21.1 7.4l.6 2.4 2.3-.2"/></svg></div>
+    <div class="splash-word">Lead <span>Revival</span></div>
+    <p class="splash-line" id="splash-line">Old leads, written to again.</p>
+    <button type="button" id="splash-go">Start</button>
+    <div class="splash-langs" role="group" aria-label="Language">
+      <button type="button" data-set-lang="en" class="on">EN</button>
+      <button type="button" data-set-lang="hr">HR</button>
+    </div>
+  </div>
+</div>
+<div id="app"></div>
+<script>
+(function () {
+  var h = (location.hash || "").toLowerCase();
+  if (h.indexOf("still") !== -1 || h.indexOf("gif") !== -1) document.documentElement.classList.add("no-splash");
+})();
+</script>
+<script>
+const SENT = 164;
+
+const UI = {
+  en: {
+    inbox: "Inbox",
+    revived: "Revived",
+    follow: "Follow-ups",
+    mailbox: "Mailbox",
+    note: "Replies land here on their own.",
+    status: "Working in the background",
+    today: "Tue 1 Dec",
+    search: "Search this inbox",
+    listAll: "Inbox",
+    listAllSub: "Latest replies and follow-ups",
+    listRev: "Revived",
+    listRevSub: "These are the jobs in the figure above.",
+    listWait: "Follow-ups",
+    listWaitSub: "Sent on its own. Still waiting.",
+    sentLabel: "Emails sent",
+    sentSub: "Last 30 days, from the old list",
+    revLabel: "Leads revived",
+    moneyLabel: "Revenue from revived leads",
+    tagRev: "Revived",
+    tagWait: "Follow-up",
+    waiting: "No reply yet. This one went out on its own.",
+    empty: "Nothing in this inbox matches.",
+    start: "Start",
+    tagline: "Old leads, written to again.",
+    quote: "Our follow-up",
+    roleUs: "Company",
+    roleThem: "Client",
+    sentTo: (name) => "to " + name,
+    toThem: (email) => "From Pavletić gradnja · to " + email,
+    toUs: "To upiti@pavletic-gradnja.hr",
+    replied: (n) => n + " of " + SENT + " replied",
+    jobs: (n) => n + " confirmed job" + (n === 1 ? "" : "s"),
+    replyTo: (name) => "Reply to " + name,
+    suggestLabel: "Suggested replies",
+    placeholder: "Write to the client…",
+    send: "Send",
+    sentWhen: "Just now",
+    fromUs: "Pavletić gradnja · upiti@pavletic-gradnja.hr",
+    suggestRevived: (who) => [
+      { label: "Confirm the date", text: "Hi " + who + ",\n\nThat date works for us. I'll send the contract today, and the crew will confirm the morning before they arrive.\n\nPavletić gradnja" },
+      { label: "Send the contract", text: "Hi " + who + ",\n\nGood to have you back. The price we already agreed still stands. The contract goes out today.\n\nPavletić gradnja" },
+      { label: "Call tomorrow", text: "Hi " + who + ",\n\nThanks for writing back. I'll call tomorrow morning so we can lock the start date.\n\nPavletić gradnja" }
+    ],
+    suggestWaiting: (who) => [
+      { label: "A short nudge", text: "Hi " + who + ",\n\nJust checking whether this is still on your list. If the timing has moved, tell me which month suits and I'll hold a crew.\n\nPavletić gradnja" },
+      { label: "Offer a visit", text: "Hi " + who + ",\n\nWe can stop by next week and measure again, at no charge. Tell me which day is free.\n\nPavletić gradnja" },
+      { label: "Ask about winter", text: "Hi " + who + ",\n\nWe still have a gap before the holidays. If you want this done this winter, reply with a week that suits.\n\nPavletić gradnja" }
+    ]
+  },
+  hr: {
+    inbox: "Primljeno",
+    revived: "Oživljeno",
+    follow: "Podsjetnici",
+    mailbox: "Pošta",
+    note: "Odgovori stižu ovdje sami.",
+    status: "Radi u pozadini",
+    today: "uto, 1. pro.",
+    search: "Pretraži sandučić",
+    listAll: "Primljeno",
+    listAllSub: "Zadnji odgovori i podsjetnici",
+    listRev: "Oživljeno",
+    listRevSub: "Zbroj ovih poslova je prihod gore.",
+    listWait: "Podsjetnici",
+    listWaitSub: "Poslano samo. Još čekamo odgovor.",
+    sentLabel: "Poslani emailovi",
+    sentSub: "Zadnjih 30 dana, sa stare liste",
+    revLabel: "Oživljeni upiti",
+    moneyLabel: "Prihod od oživljenih upita",
+    tagRev: "Oživljeno",
+    tagWait: "Podsjetnik",
+    waiting: "Još nema odgovora. Ovaj je otišao sam.",
+    empty: "Nema takvog maila u sandučiću.",
+    start: "Pokreni",
+    tagline: "Stari upiti, opet kontaktirani.",
+    quote: "Naš podsjetnik",
+    roleUs: "Firma",
+    roleThem: "Klijent",
+    sentTo: (name) => "za " + name,
+    toThem: (email) => "Od Pavletić gradnja · za " + email,
+    toUs: "Za upiti@pavletic-gradnja.hr",
+    replied: (n) => "Javilo se " + n + " od " + SENT,
+    jobs: (n) => n + " potvrđenih poslova",
+    replyTo: (name) => "Odgovor za " + name,
+    suggestLabel: "Predloženi odgovori",
+    placeholder: "Napišite klijentu…",
+    send: "Pošalji",
+    sentWhen: "Upravo sad",
+    fromUs: "Pavletić gradnja · upiti@pavletic-gradnja.hr",
+    suggestRevived: (who) => [
+      { label: "Potvrdi termin", text: "Bok " + who + ",\n\nTaj termin nam odgovara. Ugovor šaljem danas, a ekipa će se javiti ujutro prije dolaska.\n\nPavletić gradnja" },
+      { label: "Pošalji ugovor", text: "Bok " + who + ",\n\nDrago nam je da se vraćate. Cijena koju smo već dogovorili i dalje vrijedi. Ugovor ide danas.\n\nPavletić gradnja" },
+      { label: "Zovem sutra", text: "Bok " + who + ",\n\nHvala na javi. Sutra ujutro zovem da zaključamo datum početka.\n\nPavletić gradnja" }
+    ],
+    suggestWaiting: (who) => [
+      { label: "Kratki podsjetnik", text: "Bok " + who + ",\n\nJavljam se još jednom, da vidim je li ovo još na listi. Ako se termin pomaknuo, napišite koji mjesec vam paše pa čuvam ekipu.\n\nPavletić gradnja" },
+      { label: "Ponudi dolazak", text: "Bok " + who + ",\n\nMožemo svratiti idući tjedan i ponovo izmjeriti, bez naknade. Javite koji dan vam je slobodan.\n\nPavletić gradnja" },
+      { label: "Pitaj za zimu", text: "Bok " + who + ",\n\nImamo još jednu rupu prije blagdana. Ako želite da ovo ide ove zime, odgovorite koji tjedan vam paše.\n\nPavletić gradnja" }
+    ]
+  }
+};
+
+const HR_VOCATIVE = {
+  Elena: "Elena", Stjepan: "Stjepane", Katarina: "Katarina", Dario: "Dario",
+  Goran: "Gorane", Ivana: "Ivana", Maja: "Maja", Filip: "Filipe",
+  Boris: "Borise", Marina: "Marina", Tanja: "Tanja", Petar: "Petre",
+  Ana: "Ana", Ivan: "Ivane", Nikolina: "Nikolina"
+};
+
+const INK = {
+  elena: "#01293A", stjepan: "#003547", katarina: "#0c4554", dario: "#14505e",
+  goran: "#1a5c6a", ivana: "#0e3e4c", maja: "#1d6574", filip: "#08404e",
+  boris: "#206878", marina: "#0a3846", tanja: "#164e5c", petar: "#23737c",
+  ana: "#0d3140", ivan: "#1b5564", nikolina: "#123f4c"
+};
+
+const MAIL = [
+  {
+    id: "elena", name: "Elena Perić", email: "elena.peric@gmail.com",
+    revived: true, later: true, amount: 5640,
+    when: { en: "09:18", hr: "09:18" },
+    fullWhen: { en: "Tue 1 Dec, 09:18", hr: "uto 1. pro, 09:18" },
+    quoteWhen: { en: "26 Nov", hr: "26. stu" },
+    en: {
+      subject: "Re: Oak floors in Karlovac",
+      snippet: "The loan came through. We can start in March.",
+      body: [
+        "Hi,",
+        "The loan finally came through this week. Please keep that oak for us. We can start in March, at your quote of €5,640.",
+        "Thanks,",
+        "Elena Perić"
+      ],
+      quote: [
+        "Elena, last October we measured oak floors and five interior doors for the house on Zagrebačka in Karlovac. It came to €5,640. We're still holding that timber if you want it.",
+        "Pavletić gradnja"
+      ]
+    },
+    hr: {
+      subject: "Re: Hrastovi podovi, Karlovac",
+      snippet: "Kredit je prošao. Možemo krenuti u ožujku.",
+      body: [
+        "Bok,",
+        "Kredit je ovaj tjedan napokon sjeo. Molim vas da zadržite onaj hrast. Podovi i petero vrata mogu u ožujku, po vašoj ponudi od 5.640 €.",
+        "Elena Perić"
+      ],
+      quote: [
+        "Elena, lani u listopadu mjerili smo hrastove podove i petero sobnih vrata za kuću u Zagrebačkoj u Karlovcu. Izašlo je 5.640 €. To drvo i dalje držimo sa strane, ako ga želite.",
+        "Pavletić gradnja"
+      ]
+    }
+  },
+  {
+    id: "stjepan", name: "Stjepan Novak", email: "stjepan.novak@gmail.com",
+    revived: true, later: true, amount: 8920,
+    when: { en: "09:11", hr: "09:11" },
+    fullWhen: { en: "Tue 1 Dec, 09:11", hr: "uto 1. pro, 09:11" },
+    quoteWhen: { en: "27 Nov", hr: "27. stu" },
+    en: {
+      subject: "Re: The shop on Ilica",
+      snippet: "Lease is signed. Can you start the week of 12 January?",
+      body: [
+        "Hello,",
+        "We signed the lease yesterday. We're aiming to open in February. Your figure of €8,920 works for us. Can you start the week of 12 January?",
+        "Stjepan Novak"
+      ],
+      quote: [
+        "Stjepan, in March we priced the fit-out of your shop on Ilica at €8,920: floor, lighting and the counter. Has the lease been signed?",
+        "Pavletić gradnja"
+      ]
+    },
+    hr: {
+      subject: "Re: Lokal na Ilici",
+      snippet: "Najam je potpisan. Možete li od 12. siječnja?",
+      body: [
+        "Dobar dan,",
+        "Ugovor za lokal smo potpisali jučer. Otvaranje ciljamo u veljači. Vaših 8.920 € nam odgovara. Možete li ući u tjednu od 12. siječnja?",
+        "Stjepan Novak"
+      ],
+      quote: [
+        "Stjepane, u ožujku smo uređenje lokala na Ilici složili na 8.920 €: pod, rasvjeta i pult. Je li najam potpisan?",
+        "Pavletić gradnja"
+      ]
+    }
+  },
+  {
+    id: "katarina", name: "Katarina Babić", email: "katarina.babic@gmail.com",
+    revived: true, amount: 4150,
+    when: { en: "08:06", hr: "08:06" },
+    fullWhen: { en: "Tue 1 Dec, 08:06", hr: "uto 1. pro, 08:06" },
+    quoteWhen: { en: "28 Nov", hr: "28. stu" },
+    en: {
+      subject: "Re: Terrace and fence, Velika Gorica",
+      snippet: "Before Christmas, please. And the gate has to slide.",
+      body: [
+        "Hi,",
+        "Can you still fit us in before Christmas? Same scope, €4,150. My husband is set on a sliding gate, not a swing gate. Can you add that and get started?",
+        "Katarina"
+      ],
+      quote: [
+        "Katarina, in August we looked at the terrace and the street fence at your house in Velika Gorica. Timber decking and a steel fence, €4,150. We can fit it in before Christmas if you still want that material.",
+        "Pavletić gradnja"
+      ]
+    },
+    hr: {
+      subject: "Re: Terasa i ograda, Velika Gorica",
+      snippet: "Molimo prije Božića. Vrata moraju biti klizna.",
+      body: [
+        "Bok,",
+        "Stižemo li prije Božića? Opseg je isti, 4.150 €. Muž hoće klizna vrata, ne krilna. Možete li to upisati pa da krenete?",
+        "Katarina"
+      ],
+      quote: [
+        "Katarina, u kolovozu smo gledali terasu i ogradu prema ulici u Velikoj Gorici. Drveni deking i čelična ograda, 4.150 €. Stignemo prije Božića ako materijal ostaje taj.",
+        "Pavletić gradnja"
+      ]
+    }
+  },
+  {
+    id: "dario", name: "Dario Matić", email: "dario.matic@gmail.com",
+    revived: true, amount: 11300,
+    when: { en: "Yesterday", hr: "Jučer" },
+    fullWhen: { en: "Yesterday, 17:22", hr: "Jučer, 17:22" },
+    quoteWhen: { en: "28 Nov", hr: "28. stu" },
+    en: {
+      subject: "Re: Rough-in at Sveta Nedelja",
+      snippet: "Roof is on. Come Tuesday for the rough-in.",
+      body: [
+        "Hi,",
+        "The roof went on last Friday. Come on Tuesday for the electrical and plumbing rough-in. The €11,300 still stands on our side.",
+        "Dario Matić"
+      ],
+      quote: [
+        "Dario, in March we priced the electrical and plumbing rough-in for your new-build in Sveta Nedelja at €11,300. Once the roof is on, we can come in.",
+        "Pavletić gradnja"
+      ]
+    },
+    hr: {
+      subject: "Re: Gruba instalacija, Sveta Nedelja",
+      snippet: "Krov je zatvoren. Dođite u utorak.",
+      body: [
+        "Bok,",
+        "Krov je zatvoren u petak. Slobodno dođite u utorak na grubu struju i vodu. Onih 11.300 € s naše strane stoji.",
+        "Dario Matić"
+      ],
+      quote: [
+        "Dario, u ožujku smo grubu struju i vodu na novogradnji u Svetoj Nedelji računali 11.300 €. Čim kuća bude pod krovom, možemo ući.",
+        "Pavletić gradnja"
+      ]
+    }
+  },
+  {
+    id: "goran", name: "Goran Ivić", email: "goran.ivic@gmail.com",
+    revived: false,
+    when: { en: "Yesterday", hr: "Jučer" },
+    fullWhen: { en: "Yesterday, 16:48", hr: "Jučer, 16:48" },
+    en: {
+      subject: "Bathroom in Sesvete",
+      snippet: "Following up on the bathroom in Sesvete.",
+      body: [
+        "Goran,",
+        "In February we looked at the bathroom in Sesvete: strip-out, waterproofing and tiles. I'm writing to see if you still want that done this winter. If you do, tell me which week suits and I'll put a crew on it.",
+        "Pavletić gradnja"
+      ]
+    },
+    hr: {
+      subject: "Kupaonica u Sesvetama",
+      snippet: "Javljamo se zbog kupaonice u Sesvetama.",
+      body: [
+        "Gorane,",
+        "U veljači smo gledali kupaonicu u Sesvetama: rušenje, hidroizolacija i pločice. Pišem da vidim ide li to još ove zime. Ako da, javite koji tjedan vam paše pa slažem ekipu.",
+        "Pavletić gradnja"
+      ]
+    }
+  },
+  {
+    id: "ivana", name: "Ivana Šimić", email: "ivana.simic@gmail.com",
+    revived: true, amount: 6480,
+    when: { en: "27 Nov", hr: "27. stu" },
+    fullWhen: { en: "27 Nov, 11:14", hr: "27. stu, 11:14" },
+    quoteWhen: { en: "25 Nov", hr: "25. stu" },
+    en: {
+      subject: "Re: Two bathrooms in Stenjevec",
+      snippet: "Tenants are out. Please book both bathrooms for January.",
+      body: [
+        "Hello,",
+        "The tenants are out and both bathrooms are empty. Please book us for January. The price you gave, €6,480, still works for us.",
+        "Ivana Šimić"
+      ],
+      quote: [
+        "Ivana, in May we quoted two bathrooms in the duplex in Stenjevec at €6,480: strip-out, plumbing and tiles. Shall we stop by before the holidays and confirm the scope?",
+        "Pavletić gradnja"
+      ]
+    },
+    hr: {
+      subject: "Re: Dvije kupaonice, Stenjevec",
+      snippet: "Stanari su izašli. Upišite obje za siječanj.",
+      body: [
+        "Dobar dan,",
+        "Stanari su izašli i obje kupaonice su prazne. Upišite nas za siječanj. Cijena koju ste dali, 6.480 €, i dalje nam odgovara.",
+        "Ivana Šimić"
+      ],
+      quote: [
+        "Ivana, u svibnju smo dvije kupaonice u dupleksu u Stenjevcu računali 6.480 €: rušenje, voda i pločice. Da svratimo prije blagdana i potvrdimo opseg?",
+        "Pavletić gradnja"
+      ]
+    }
+  },
+  {
+    id: "maja", name: "Maja Lončar", email: "maja.loncar@gmail.com",
+    revived: false,
+    when: { en: "27 Nov", hr: "27. stu" },
+    fullWhen: { en: "27 Nov, 08:40", hr: "27. stu, 08:40" },
+    en: {
+      subject: "The flat in Dubrava",
+      snippet: "Following up on painting and the parquet in Dubrava.",
+      body: [
+        "Maja,",
+        "In July we walked through the flat in Dubrava: painting, and sanding the parquet. Writing in case the flat is still empty and you want it done before the new year.",
+        "Pavletić gradnja"
+      ]
+    },
+    hr: {
+      subject: "Stan na Dubravi",
+      snippet: "Javljamo se zbog ličenja i parketa na Dubravi.",
+      body: [
+        "Maja,",
+        "U srpnju smo prošli stan na Dubravi, ličenje i brušenje parketa. Javljam se ako je stan i dalje prazan i želite to srediti prije Nove godine.",
+        "Pavletić gradnja"
+      ]
+    }
+  },
+  {
+    id: "filip", name: "Filip Kranjčec", email: "filip.kranjcec@gmail.com",
+    revived: true, amount: 7200,
+    when: { en: "26 Nov", hr: "26. stu" },
+    fullWhen: { en: "26 Nov, 15:03", hr: "26. stu, 15:03" },
+    quoteWhen: { en: "24 Nov", hr: "24. stu" },
+    en: {
+      subject: "Re: The flat on Kruge",
+      snippet: "Purchase closed. The flat is empty from 15 December.",
+      body: [
+        "Hi,",
+        "The purchase closed last week. The flat is empty from 15 December. We'll go with the old quote, €7,200. Let me know when a crew can get in.",
+        "Filip Kranjčec"
+      ],
+      quote: [
+        "Filip, in June you asked about renovating the 68 m² flat on Kruge. Strip-out, floors and painting came to €7,200. Did the purchase go through?",
+        "Pavletić gradnja"
+      ]
+    },
+    hr: {
+      subject: "Re: Stan na Krugama",
+      snippet: "Kupnja je gotova. Stan je prazan od 15. prosinca.",
+      body: [
+        "Bok,",
+        "Kupoprodaja je prošli tjedan gotova. Stan je prazan od 15. prosinca. Idemo po staroj ponudi, 7.200 €. Javite kad ekipa može ući.",
+        "Filip Kranjčec"
+      ],
+      quote: [
+        "Filipe, u lipnju ste pitali za adaptaciju stana od 68 m² na Krugama. Štemanje, podovi i ličenje izašli su 7.200 €. Je li kupnja prošla?",
+        "Pavletić gradnja"
+      ]
+    }
+  },
+  {
+    id: "boris", name: "Boris Grgić", email: "boris.grgic@gmail.com",
+    revived: false,
+    when: { en: "25 Nov", hr: "25. stu" },
+    fullWhen: { en: "25 Nov, 10:18", hr: "25. stu, 10:18" },
+    en: {
+      subject: "Roof after the hail, Samobor",
+      snippet: "Following up on the roof after the hail in Samobor.",
+      body: [
+        "Boris,",
+        "In August, after the hail, we were up on the roof in Samobor. What's left is to confirm the broken tiles. We have a crew free next week.",
+        "Pavletić gradnja"
+      ]
+    },
+    hr: {
+      subject: "Krov nakon tuče, Samobor",
+      snippet: "Javljamo se zbog krova nakon tuče u Samoboru.",
+      body: [
+        "Borise,",
+        "U kolovozu, nakon tuče, bili smo na krovu u Samoboru. Ostalo je da potvrdimo zamjenu oštećenih crjepova. Ekipa nam je slobodna idući tjedan.",
+        "Pavletić gradnja"
+      ]
+    }
+  },
+  {
+    id: "marina", name: "Marina Radić", email: "marina.radic@gmail.com",
+    revived: true, amount: 18750,
+    when: { en: "24 Nov", hr: "24. stu" },
+    fullWhen: { en: "24 Nov, 13:46", hr: "24. stu, 13:46" },
+    quoteWhen: { en: "21 Nov", hr: "21. stu" },
+    en: {
+      subject: "Re: Facade on Selska",
+      snippet: "The owners' meeting accepted. Please send the contract.",
+      body: [
+        "Hello,",
+        "The owners' meeting accepted the quote last Thursday. Please send the contract for €18,750. We'd like the scaffolding up from 12 January.",
+        "Kind regards,",
+        "Marina Radić",
+        "Owners' representative, Selska 82"
+      ],
+      quote: [
+        "Ms Radić, in April the co-owners asked us about the street facade at Selska 82. Scaffolding, render and paint came to €18,750. We can start after the holidays if the meeting confirms it.",
+        "Pavletić gradnja"
+      ]
+    },
+    hr: {
+      subject: "Re: Fasada u Selskoj",
+      snippet: "Zbor je prihvatio. Molimo ugovor.",
+      body: [
+        "Poštovani,",
+        "Zbor suvlasnika je prošli četvrtak prihvatio ponudu. Molim ugovor na 18.750 €. Skelu bismo htjeli od 12. siječnja.",
+        "Srdačan pozdrav,",
+        "Marina Radić",
+        "predstavnica suvlasnika, Selska 82"
+      ],
+      quote: [
+        "Gospođo Radić, u travnju su nas suvlasnici zvali za ulično pročelje u Selskoj 82. Skela, žbuka i boja izašli su 18.750 €. Možemo krenuti poslije blagdana, ako zbor to potvrdi.",
+        "Pavletić gradnja"
+      ]
+    }
+  },
+  {
+    id: "tanja", name: "Tanja Kovač", email: "tanja.kovac@gmail.com",
+    revived: false,
+    when: { en: "21 Nov", hr: "21. stu" },
+    fullWhen: { en: "21 Nov, 09:05", hr: "21. stu, 09:05" },
+    en: {
+      subject: "Extension in Zaprešić",
+      snippet: "Following up on the extension in Zaprešić.",
+      body: [
+        "Tanja,",
+        "In April we measured the extension on your house in Zaprešić. If the drawings have been approved, we can get you into the spring schedule.",
+        "Pavletić gradnja"
+      ]
+    },
+    hr: {
+      subject: "Dogradnja, Zaprešić",
+      snippet: "Javljamo se zbog dogradnje u Zaprešiću.",
+      body: [
+        "Tanja,",
+        "U travnju smo mjerili dogradnju na kući u Zaprešiću. Ako je projekt sad prošao, možemo vas uvrstiti u proljetni raspored.",
+        "Pavletić gradnja"
+      ]
+    }
+  },
+  {
+    id: "petar", name: "Petar Bošnjak", email: "petar.bosnjak@inet.hr",
+    revived: true, amount: 9600,
+    when: { en: "20 Nov", hr: "20. stu" },
+    fullWhen: { en: "20 Nov, 18:27", hr: "20. stu, 18:27" },
+    quoteWhen: { en: "18 Nov", hr: "18. stu" },
+    en: {
+      subject: "Re: Roof in Samobor",
+      snippet: "The other roofer vanished. Can you measure again Monday?",
+      body: [
+        "Hi,",
+        "The other roofer stopped answering. Can you come back on Monday and measure again? If it's still €9,600, the roof is yours.",
+        "Petar Bošnjak"
+      ],
+      quote: [
+        "Petar, in January we looked at the roof on your house in Samobor. Concrete tiles, about 180 m², €9,600 with the old covering taken off. We have a slot in early December, before the harder frost.",
+        "Pavletić gradnja"
+      ]
+    },
+    hr: {
+      subject: "Re: Krov u Samoboru",
+      snippet: "Drugi majstor se ne javlja. Možete li u ponedjeljak?",
+      body: [
+        "Bok,",
+        "Onaj majstor kojeg sam našao više se ne javlja. Možete li u ponedjeljak opet doći na izmjeru? Ako ostaje 9.600 €, krov je vaš.",
+        "Petar Bošnjak"
+      ],
+      quote: [
+        "Petre, u siječnju smo gledali krov na kući u Samoboru. Betonski crijep, oko 180 m², 9.600 € sa skidanjem starog. Imamo termin početkom prosinca, prije jačeg mraza.",
+        "Pavletić gradnja"
+      ]
+    }
+  },
+  {
+    id: "ana", name: "Ana Kolar", email: "ana.kolar@gmail.com",
+    revived: true, amount: 28400,
+    when: { en: "18 Nov", hr: "18. stu" },
+    fullWhen: { en: "18 Nov, 12:09", hr: "18. stu, 12:09" },
+    quoteWhen: { en: "16 Nov", hr: "16. stu" },
+    en: {
+      subject: "Re: The house in Sveta Nedelja",
+      snippet: "Permit is in. Please keep March for the structure.",
+      body: [
+        "Hello,",
+        "The permit arrived on 3 November. Please keep March for the foundations, walls and slab. The price stays €28,400, as we agreed.",
+        "Kind regards,",
+        "Ana Kolar"
+      ],
+      quote: [
+        "Ana, last September we priced the foundations, walls and slab on your house in Sveta Nedelja at €28,400. If the permit is through, we can put a crew on it in March. Shall I keep that slot?",
+        "Pavletić gradnja"
+      ]
+    },
+    hr: {
+      subject: "Re: Kuća u Svetoj Nedelji",
+      snippet: "Dozvola je stigla. Molimo da čuvate ožujak.",
+      body: [
+        "Poštovani,",
+        "Dozvola je stigla 3. studenoga. Molim vas da nam čuvate ožujak za temelje, zidove i ploču. Cijena ostaje 28.400 €, kako smo se dogovorili.",
+        "Lijep pozdrav,",
+        "Ana Kolar"
+      ],
+      quote: [
+        "Ana, lani u rujnu smo temelje, zidove i međukatnu ploču na kući u Svetoj Nedelji računali 28.400 €. Ako je dozvola sad vani, ekipu dižemo u ožujku. Da čuvam termin?",
+        "Pavletić gradnja"
+      ]
+    }
+  },
+  {
+    id: "ivan", name: "Ivan Maretić", email: "ivan.maretic@gmail.com",
+    revived: false,
+    when: { en: "14 Nov", hr: "14. stu" },
+    fullWhen: { en: "14 Nov, 14:22", hr: "14. stu, 14:22" },
+    en: {
+      subject: "Hall floor, Jastrebarsko",
+      snippet: "Following up on the hall floor near Jastrebarsko.",
+      body: [
+        "Ivan,",
+        "In February we looked at the floor in your hall near Jastrebarsko. A slot has opened for the levelling and the epoxy before the year is out.",
+        "Pavletić gradnja"
+      ]
+    },
+    hr: {
+      subject: "Pod u hali, Jastrebarsko",
+      snippet: "Javljamo se zbog poda u hali kraj Jastrebarskog.",
+      body: [
+        "Ivane,",
+        "U veljači smo gledali pod u hali kraj Jastrebarskog. Otvorio nam se termin za izravnanje i epoksid prije kraja godine.",
+        "Pavletić gradnja"
+      ]
+    }
+  },
+  {
+    id: "nikolina", name: "Nikolina Bilić", email: "nikolina.bilic@gmail.com",
+    revived: false,
+    when: { en: "12 Nov", hr: "12. stu" },
+    fullWhen: { en: "12 Nov, 09:51", hr: "12. stu, 09:51" },
+    en: {
+      subject: "Kitchen in Črnomerec",
+      snippet: "Following up on the kitchen in Črnomerec.",
+      body: [
+        "Nikolina,",
+        "In May you asked about the kitchen in Črnomerec: plumbing, electrics and fitting the units. Are you still in that house, or has the work been pushed back?",
+        "Pavletić gradnja"
+      ]
+    },
+    hr: {
+      subject: "Kuhinja na Črnomercu",
+      snippet: "Javljamo se zbog kuhinje na Črnomercu.",
+      body: [
+        "Nikolina,",
+        "U svibnju ste pitali za kuhinju na Črnomercu: voda, struja i ugradnja elemenata. Jeste li i dalje u toj kući ili je rad odgođen?",
+        "Pavletić gradnja"
+      ]
+    }
+  }
+];
+
+let lang = "en";
+let frame = "live";
+let filter = "all";
+let query = "";
+let arrived = new Set();
+let selectedId = null;
+let shown = { sent: 0, revived: 0, revenue: 0 };
+let drafts = {};
+let sentById = {};
+let timers = [];
+let tweenRaf = 0;
+let bootGen = 0;
+let bound = false;
+let started = false;
+
+function ui() { return UI[lang]; }
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+}
+function formatMoney(n, which) {
+  const grouped = String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, which === "hr" ? "." : ",");
+  return which === "hr" ? grouped + " €" : "€" + grouped;
+}
+function rich(text) {
+  const safe = esc(text);
+  if (lang === "hr") return safe.replace(/(\d{1,3}(?:\.\d{3})+)\s€/g, "<b>$1 €</b>");
+  return safe.replace(/€(\d{1,3}(?:,\d{3})+)/g, "<b>€$1</b>");
+}
+function initials(name) {
+  const p = name.split(/\s+/);
+  return ((p[0] ? p[0][0] : "") + (p[1] ? p[1][0] : "")).toLocaleUpperCase("hr");
+}
+function targets() {
+  const rev = MAIL.filter((m) => m.revived && arrived.has(m.id));
+  return { sent: SENT, revived: rev.length, revenue: rev.reduce((s, m) => s + m.amount, 0) };
+}
+function parseHash() {
+  const h = (location.hash || "#en").slice(1).toLowerCase();
+  return {
+    lang: h.startsWith("hr") ? "hr" : "en",
+    frame: h.endsWith("-still") ? "still" : h.endsWith("-gif") ? "gif" : "live"
+  };
+}
+function later(fn, ms) {
+  timers.push(setTimeout(fn, ms));
+}
+function clearTimers() {
+  timers.forEach(clearTimeout);
+  timers = [];
+  cancelAnimationFrame(tweenRaf);
+}
+function audit() {
+  const bad = [];
+  let sum = 0;
+  let n = 0;
+  MAIL.forEach((m) => {
+    const blob = JSON.stringify(m.en) + JSON.stringify(m.hr);
+    if (!m.revived) {
+      if (blob.includes("€")) bad.push("euro in waiting " + m.id);
+      return;
+    }
+    n += 1;
+    sum += m.amount;
+    if (!(m.en.body.join(" ") + " " + m.en.quote.join(" ")).includes(formatMoney(m.amount, "en"))) bad.push("en " + m.id);
+    if (!(m.hr.body.join(" ") + " " + m.hr.quote.join(" ")).includes(formatMoney(m.amount, "hr"))) bad.push("hr " + m.id);
+  });
+  if (n !== 9) bad.push("revived " + n);
+  if (sum !== 100440) bad.push("sum " + sum);
+  window.__audit = bad;
+}
+function markSvg() {
+  return '<svg class="mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#01293A"/><path fill="#6FE7DF" d="M8 13h16v8.8a1.6 1.6 0 0 1-1.6 1.6H9.6A1.6 1.6 0 0 1 8 21.8V13z"/><path fill="none" stroke="#01293A" stroke-width="1.6" stroke-linejoin="round" d="M8.5 13.4 16 19.2l7.5-5.8"/><path fill="none" stroke="#6FE7DF" stroke-width="1.7" stroke-linecap="round" d="M20 9.1c1.5.9 2.4 2.1 2.5 3.5"/><path fill="none" stroke="#6FE7DF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M21.1 7.4l.6 2.4 2.3-.2"/></svg>';
+}
+function render() {
+  const u = ui();
+  const rows = MAIL.map((m) => {
+    const copy = m[lang];
+    const who = m.revived ? esc(m.name) : esc(u.toUs.startsWith("Za") || lang === "hr" ? "Za: " + m.name : "To: " + m.name);
+    const tag = m.revived
+      ? '<span class="tag rev">' + esc(u.tagRev) + "</span>"
+      : '<span class="tag wait">' + esc(u.tagWait) + "</span>";
+    const amt = m.revived ? '<span class="amt">' + esc(formatMoney(m.amount, lang)) + "</span>" : "";
+    const hidden = arrived.has(m.id) ? "" : " is-hidden";
+    return '<button class="row' + (m.revived ? "" : " wait") + hidden + '" type="button" data-id="' + m.id + '" data-revived="' + (m.revived ? "1" : "0") + '" data-amount="' + (m.amount || 0) + '">'
+      + '<span class="avatar" style="background:' + INK[m.id] + '">' + esc(initials(m.name)) + "</span>"
+      + '<span class="row-top"><span class="who">' + who + "</span>" + tag + '<span class="time">' + esc(m.when[lang]) + "</span></span>"
+      + '<span class="subj">' + esc(copy.subject) + "</span>"
+      + '<span class="snip-line"><span class="snip">' + esc(copy.snippet) + "</span>" + amt + "</span>"
+      + "</button>";
+  }).join("");
+
+  document.getElementById("app").innerHTML =
+    '<header class="top">'
+    + '<div class="brand-wrap"><div class="brand">' + markSvg()
+    + '<div><div class="word">Lead <span class="rev">Revival</span></div><div class="firm">Pavletić gradnja</div></div></div>'
+    + '<div class="status"><i class="dot"></i>' + esc(u.status) + "</div></div>"
+    + '<label class="search"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="#4e6570" stroke-width="1.4"/><path d="M10.5 10.5 13 13" stroke="#4e6570" stroke-width="1.4" stroke-linecap="round"/></svg>'
+    + '<input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="' + esc(u.search) + '" aria-label="' + esc(u.search) + '"></label>'
+    + '<div class="right"><div class="today">' + esc(u.today) + "</div>"
+    + '<div class="langs" role="group" aria-label="Language"><button type="button" data-set-lang="en"' + (lang === "en" ? ' class="on"' : "") + '>EN</button><button type="button" data-set-lang="hr"' + (lang === "hr" ? ' class="on"' : "") + ">HR</button></div></div>"
+    + "</header>"
+    + '<section class="cards-wrap" aria-label="Results"><div class="cards">'
+    + '<article class="card"><h2>' + esc(u.sentLabel) + '</h2><p class="num" id="num-sent">0</p><p class="sub on" id="sub-sent">' + esc(u.sentSub) + "</p></article>"
+    + '<article class="card rev"><h2>' + esc(u.revLabel) + '</h2><p class="num" id="num-rev">0</p><p class="sub" id="sub-rev"></p></article>'
+    + '<article class="card money"><h2>' + esc(u.moneyLabel) + '</h2><p class="num" id="num-money">0</p><p class="sub" id="sub-money"></p></article>'
+    + "</div></section>"
+    + '<div class="mail">'
+    + '<nav class="sidebar">'
+    + '<button class="nav on" type="button" data-filter="all">' + esc(u.inbox) + "</button>"
+    + '<button class="nav" type="button" data-filter="revived">' + esc(u.revived) + '<span class="count" id="rev-count">0</span></button>'
+    + '<button class="nav" type="button" data-filter="waiting">' + esc(u.follow) + "</button>"
+    + '<div class="side-foot"><div class="side-label">' + esc(u.mailbox) + "</div>"
+    + '<div class="co">Pavletić gradnja d.o.o.</div><div class="em">upiti@pavletic-gradnja.hr</div><div class="city">Zagreb</div>'
+    + '<p class="side-note">' + esc(u.note) + "</p></div></nav>"
+    + '<section class="list"><div class="list-head"><div class="list-title" id="list-title">' + esc(u.listAll) + '</div><div class="list-sub" id="list-sub">' + esc(u.listAllSub) + "</div></div>"
+    + '<div class="list-scroll">' + rows + '<div class="empty is-hidden" id="empty">' + esc(u.empty) + "</div></div></section>"
+    + '<article class="reader" id="reader"></article>'
+    + "</div>";
+}
+function paintNumbers() {
+  const r = Math.round(shown.revived);
+  const money = Math.round(shown.revenue);
+  const sent = document.getElementById("num-sent");
+  if (!sent) return;
+  sent.textContent = String(Math.round(shown.sent));
+  document.getElementById("num-rev").textContent = String(r);
+  document.getElementById("num-money").textContent = formatMoney(money, lang);
+  document.getElementById("sub-rev").textContent = ui().replied(r);
+  document.getElementById("sub-money").textContent = ui().jobs(r);
+  const count = document.getElementById("rev-count");
+  if (count) count.textContent = String(r);
+}
+function tweenTo(goal, ms) {
+  cancelAnimationFrame(tweenRaf);
+  const from = { sent: shown.sent, revived: shown.revived, revenue: shown.revenue };
+  const start = performance.now();
+  const step = (now) => {
+    const t = Math.min(1, (now - start) / ms);
+    const e = 1 - Math.pow(1 - t, 3);
+    shown.sent = from.sent + (goal.sent - from.sent) * e;
+    shown.revived = from.revived + (goal.revived - from.revived) * e;
+    shown.revenue = from.revenue + (goal.revenue - from.revenue) * e;
+    paintNumbers();
+    if (t < 1) tweenRaf = requestAnimationFrame(step);
+    else {
+      shown = { sent: goal.sent, revived: goal.revived, revenue: goal.revenue };
+      paintNumbers();
+      document.querySelectorAll(".sub").forEach((el) => el.classList.add("on"));
+    }
+  };
+  tweenRaf = requestAnimationFrame(step);
+}
+function isShown(m) {
+  if (!arrived.has(m.id)) return false;
+  if (filter === "revived" && !m.revived) return false;
+  if (filter === "waiting" && m.revived) return false;
+  if (query) {
+    const copy = m[lang];
+    const hay = (m.name + " " + m.email + " " + copy.subject + " " + copy.snippet).toLowerCase();
+    if (!hay.includes(query)) return false;
+  }
+  return true;
+}
+function syncVisibility() {
+  let any = false;
+  MAIL.forEach((m) => {
+    const row = document.querySelector('.row[data-id="' + m.id + '"]');
+    if (!row) return;
+    const show = isShown(m);
+    row.classList.toggle("is-hidden", !show);
+    if (show) any = true;
+  });
+  const empty = document.getElementById("empty");
+  if (empty) empty.classList.toggle("is-hidden", any);
+}
+function paras(lines) {
+  return (lines || []).map((p) => "<p>" + rich(p) + "</p>").join("");
+}
+function withoutSignoff(lines, signoff) {
+  const copy = (lines || []).slice();
+  const last = copy[copy.length - 1];
+  if (last === signoff || last === signoff.split(" ")[0]) copy.pop();
+  return copy;
+}
+function greetName(name) {
+  const first = name.split(" ")[0];
+  if (lang !== "hr") return first;
+  return HR_VOCATIVE[first] || first;
+}
+function replyIdeas(m) {
+  const who = greetName(m.name);
+  return m.revived ? ui().suggestRevived(who) : ui().suggestWaiting(who);
+}
+function textParas(text) {
+  return String(text).split(/\n+/).filter(Boolean).map((p) => "<p>" + esc(p) + "</p>").join("");
+}
+function sentCard(text, fresh) {
+  const u = ui();
+  return '<article class="msg firm' + (fresh ? " just-sent" : "") + '"><div class="msg-top">'
+    + '<div class="avatar sm firm-av">PG</div>'
+    + '<div><div class="msg-name">Pavletić gradnja<span class="role us">' + esc(u.roleUs) + "</span></div>"
+    + '<div class="msg-meta">' + esc(u.sentWhen) + "</div></div></div>"
+    + '<div class="msg-body">' + textParas(text) + "</div></article>";
+}
+function composerHtml(m) {
+  const u = ui();
+  const ideas = replyIdeas(m);
+  const draft = drafts[m.id + ":" + lang] || "";
+  const chips = ideas.map((idea, i) =>
+    '<button type="button" class="suggest' + (draft === idea.text ? " on" : "") + '" data-suggest="' + i + '">' + esc(idea.label) + "</button>"
+  ).join("");
+  return '<form class="composer" id="composer">'
+    + '<div class="composer-label">' + esc(u.replyTo(m.name)) + "</div>"
+    + '<div class="suggests" role="group" aria-label="' + esc(u.suggestLabel) + '">' + chips + "</div>"
+    + '<textarea id="reply-box" rows="3" placeholder="' + esc(u.placeholder) + '">' + esc(draft) + "</textarea>"
+    + '<div class="composer-bar"><span class="composer-from">' + esc(u.fromUs) + "</span>"
+    + '<button type="submit" class="send" id="send-reply"' + (draft.trim() ? "" : " disabled") + ">" + esc(u.send) + "</button></div>"
+    + "</form>";
+}
+function applySuggest(button) {
+  const m = MAIL.find((item) => item.id === selectedId);
+  if (!m) return;
+  const idea = replyIdeas(m)[Number(button.dataset.suggest)];
+  if (!idea) return;
+  const box = document.getElementById("reply-box");
+  box.value = idea.text;
+  drafts[m.id + ":" + lang] = idea.text;
+  const send = document.getElementById("send-reply");
+  if (send) send.disabled = false;
+  document.querySelectorAll(".suggest").forEach((chip) => chip.classList.toggle("on", chip === button));
+  box.focus();
+}
+function sendReply() {
+  const box = document.getElementById("reply-box");
+  if (!box) return;
+  const text = box.value.trim();
+  if (!text || !selectedId) return;
+  (sentById[selectedId] = sentById[selectedId] || []).push(text);
+  delete drafts[selectedId + ":" + lang];
+  const thread = document.querySelector(".thread");
+  if (thread) thread.insertAdjacentHTML("beforeend", sentCard(text, true));
+  box.value = "";
+  const send = document.getElementById("send-reply");
+  if (send) send.disabled = true;
+  document.querySelectorAll(".suggest").forEach((chip) => chip.classList.remove("on"));
+  const card = thread && thread.lastElementChild;
+  if (card) card.scrollIntoView({ block: "nearest" });
+}
+function syncSplash() {
+  const go = document.getElementById("splash-go");
+  const line = document.getElementById("splash-line");
+  if (!go || !line) return;
+  go.textContent = ui().start;
+  line.textContent = ui().tagline;
+  document.querySelectorAll(".splash-langs button").forEach((button) => {
+    button.classList.toggle("on", button.dataset.setLang === lang);
+  });
+}
+function beginLive() {
+  document.body.classList.add("reveal");
+  document.querySelectorAll(".row:not(.is-hidden)").forEach((row, i) => {
+    row.style.animationDelay = (0.16 + Math.min(i, 8) * 0.035) + "s";
+  });
+  const reader = document.getElementById("reader");
+  if (reader) {
+    reader.classList.remove("is-opening");
+    void reader.offsetWidth;
+    reader.classList.add("is-opening");
+  }
+  tweenTo(targets(), 1100);
+  later(() => arrive("stjepan"), 3000);
+  later(() => arrive("elena"), 6200);
+  later(() => document.body.classList.remove("reveal"), 1500);
+}
+function select(id, animate) {
+  selectedId = id;
+  document.querySelectorAll(".row").forEach((row) => {
+    row.classList.toggle("selected", row.dataset.id === id);
+  });
+  const m = MAIL.find((item) => item.id === id);
+  const u = ui();
+  const copy = m[lang];
+  const note = m.revived ? "" : '<div class="waiting-note">' + esc(u.waiting) + "</div>";
+  const firm = '<article class="msg firm"><div class="msg-top">'
+    + '<div class="avatar sm firm-av">PG</div>'
+    + '<div><div class="msg-name">Pavletić gradnja<span class="role us">' + esc(u.roleUs) + "</span></div>"
+    + '<div class="msg-meta">' + esc(u.sentTo(m.name)) + " · " + esc(m.revived ? m.quoteWhen[lang] : m.fullWhen[lang]) + "</div></div></div>"
+    + '<div class="msg-body">' + paras(withoutSignoff(m.revived ? copy.quote : copy.body, "Pavletić gradnja")) + "</div></article>";
+  const client = m.revived
+    ? '<article class="msg client"><div class="msg-top">'
+      + '<div class="avatar sm" style="background:' + INK[m.id] + '">' + esc(initials(m.name)) + "</div>"
+      + '<div><div class="msg-name">' + esc(m.name) + '<span class="role them">' + esc(u.roleThem) + "</span></div>"
+      + '<div class="msg-meta">' + esc(m.email) + " · " + esc(m.fullWhen[lang]) + "</div></div></div>"
+      + '<div class="msg-body">' + paras(withoutSignoff(copy.body, m.name)) + "</div></article>"
+    : "";
+  const sent = (sentById[m.id] || []).map((text) => sentCard(text, false)).join("");
+  const reader = document.getElementById("reader");
+  reader.innerHTML =
+    '<div class="reader-scroll">'
+    + '<h2 class="r-subject">' + esc(copy.subject) + "</h2>"
+    + '<div class="thread">' + firm + client + sent + "</div>"
+    + note
+    + "</div>"
+    + composerHtml(m);
+  if (animate !== false && started && frame === "live") {
+    reader.classList.remove("is-opening");
+    void reader.offsetWidth;
+    reader.classList.add("is-opening");
+  }
+}
+function setFilter(next) {
+  filter = next;
+  const u = ui();
+  document.querySelectorAll(".nav").forEach((n) => n.classList.toggle("on", n.dataset.filter === filter));
+  const title = document.getElementById("list-title");
+  const sub = document.getElementById("list-sub");
+  if (filter === "revived") { title.textContent = u.listRev; sub.textContent = u.listRevSub; }
+  else if (filter === "waiting") { title.textContent = u.listWait; sub.textContent = u.listWaitSub; }
+  else { title.textContent = u.listAll; sub.textContent = u.listAllSub; }
+  syncVisibility();
+  const scroller = document.querySelector(".list-scroll");
+  if (scroller && started) {
+    scroller.classList.remove("filtering");
+    void scroller.offsetWidth;
+    scroller.classList.add("filtering");
+  }
+}
+function flash() {
+  document.querySelectorAll(".card.rev, .card.money").forEach((el) => el.classList.add("tick"));
+  later(() => {
+    document.querySelectorAll(".card.tick").forEach((el) => el.classList.remove("tick"));
+  }, 700);
+}
+function arrive(id) {
+  if (arrived.has(id)) return;
+  arrived.add(id);
+  syncVisibility();
+  const row = document.querySelector('.row[data-id="' + id + '"]');
+  if (row && !row.classList.contains("is-hidden")) row.classList.add("arriving");
+  shown = targets();
+  paintNumbers();
+  document.querySelectorAll(".sub").forEach((el) => el.classList.add("on"));
+  flash();
+}
+function boot() {
+  const gen = ++bootGen;
+  clearTimers();
+  window.__ready = false;
+  const parsed = parseHash();
+  lang = parsed.lang;
+  frame = parsed.frame;
+  filter = "all";
+  query = "";
+  document.documentElement.lang = lang;
+  document.body.dataset.frame = frame;
+  document.body.dataset.lang = lang;
+  arrived = new Set(MAIL.filter((m) => frame === "still" || !m.later).map((m) => m.id));
+  const goal = targets();
+  shown = frame === "live" ? { sent: 0, revived: 0, revenue: 0 } : { sent: goal.sent, revived: goal.revived, revenue: goal.revenue };
+  render();
+  paintNumbers();
+  if (frame !== "live") document.querySelectorAll(".sub").forEach((el) => el.classList.add("on"));
+  select(frame === "still" ? "elena" : "katarina", false);
+  if (frame === "live") {
+    if (started) beginLive();
+    else syncSplash();
+  } else {
+    document.documentElement.classList.add("no-splash");
+    const splash = document.getElementById("splash");
+    if (splash) splash.hidden = true;
+    if (frame === "gif") {
+      later(() => arrive("stjepan"), 1700);
+      later(() => arrive("elena"), 4600);
+    }
+  }
+  audit();
+  const mark = () => { if (gen === bootGen) window.__ready = true; };
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(mark);
+  else mark();
+}
+function bind() {
+  if (bound) return;
+  bound = true;
+  document.body.addEventListener("click", (e) => {
+    if (e.target.closest("#splash-go")) {
+      if (started || frame !== "live") return;
+      started = true;
+      const splash = document.getElementById("splash");
+      if (splash) {
+        splash.classList.add("out");
+        setTimeout(() => { splash.hidden = true; }, 480);
+      }
+      beginLive();
+      return;
+    }
+    const langBtn = e.target.closest("[data-set-lang]");
+    if (langBtn) {
+      if (langBtn.dataset.setLang !== lang) location.hash = langBtn.dataset.setLang;
+      return;
+    }
+    const nav = e.target.closest(".nav");
+    if (nav) { setFilter(nav.dataset.filter); return; }
+    const row = e.target.closest(".row");
+    if (row) select(row.dataset.id);
+    const suggest = e.target.closest(".suggest");
+    if (suggest) applySuggest(suggest);
+  });
+  document.body.addEventListener("submit", (e) => {
+    if (e.target.id !== "composer") return;
+    e.preventDefault();
+    sendReply();
+  });
+  document.body.addEventListener("input", (e) => {
+    if (e.target.id === "q") {
+      query = e.target.value.trim().toLowerCase();
+      syncVisibility();
+    }
+    if (e.target.id === "reply-box") {
+      drafts[selectedId + ":" + lang] = e.target.value;
+      const send = document.getElementById("send-reply");
+      if (send) send.disabled = !e.target.value.trim();
+      document.querySelectorAll(".suggest").forEach((chip) => {
+        const m = MAIL.find((item) => item.id === selectedId);
+        const idea = m && replyIdeas(m)[Number(chip.dataset.suggest)];
+        chip.classList.toggle("on", !!(idea && idea.text === e.target.value));
+      });
+    }
+  });
+  window.addEventListener("hashchange", boot);
+}
+bind();
+boot();
+</script>
+</body>
+</html>

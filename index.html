@@ -431,7 +431,7 @@
     letter-spacing: -0.02em;
     line-height: 1.25;
   }
-  .thread { max-width: 680px; display: flex; flex-direction: column; gap: 12px; }
+  .thread { width: 100%; display: flex; flex-direction: column; gap: 12px; }
   .msg {
     border: 1px solid var(--line);
     border-radius: 12px;
@@ -466,7 +466,7 @@
   .msg.client p { color: var(--ink); }
   .msg b, .snip b { font-weight: 700; color: var(--green); }
   .waiting-note {
-    max-width: 680px;
+    width: 100%;
     margin: 12px 0 0;
     padding: 8px 12px;
     background: rgba(0, 53, 71, 0.05);
@@ -477,7 +477,7 @@
   .composer {
     flex: none;
     border-top: 1px solid var(--line);
-    padding: 10px 24px 12px;
+    padding: 10px 32px 12px;
     background: var(--paper);
   }
   .composer-label { font-size: 12.5px; font-weight: 700; margin-bottom: 8px; }

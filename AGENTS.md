@@ -16,8 +16,8 @@ Then open `http://127.0.0.1:8765/index.html`. `file://` does not work in the Cur
 
 Hashes:
 
-- `#en` or no hash: live English. Splash first. Timeline starts only after Start.
-- `#hr`: live Croatian. Button label is Pokreni.
+- No hash or `#hr`: live Croatian. Splash first. Timeline starts only after Pokreni.
+- `#en`: live English. Button label is Start.
 - `#en-still` and `#hr-still`: final frozen state for screenshots. No splash, no language switch, no count-up, no arriving mail.
 - `#en-gif` and `#hr-gif`: 600×760 capture layout. Sidebar hidden, firm message and composer hidden, no splash. Arrivals at 1700 ms and 4600 ms.
 

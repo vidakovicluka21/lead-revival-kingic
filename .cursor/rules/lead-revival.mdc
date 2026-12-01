@@ -1,0 +1,10 @@
+---
+description: Lead Revival demo constraints for every session
+alwaysApply: true
+---
+
+Read AGENTS.md before changing this project. It is the handoff.
+
+The demo is a single `index.html` plus `fonts/Satoshi-Variable.woff2`. Reply to Luka in Croatian. Do not commit, push, or deploy unless he asks.
+
+Keep the story totals consistent: 164 sent, nine revived leads summing to 100440, and `window.__audit` empty. A newly arriving mail must not switch the open message. Croatian copy stays native. Do not regenerate the PNG or GIF files unless he asks. Pushing to GitHub does not update https://lead-revival-kingic.pages.dev until that Pages project is recreated from Git.

@@ -471,6 +471,8 @@
     animation: none;
     background: var(--teal-mid);
   }
+  .list-cue { display: contents; }
+  .list-done { display: none; }
   .open-goran {
     display: none;
     width: 100%;
@@ -869,12 +871,21 @@
     50% { background-position: 0% 50%; }
   }
   .splash-line {
-    margin: 8px 0 16px;
+    margin: 8px 0 6px;
     color: rgba(255, 255, 255, 0.72);
     font-size: 15px;
     max-height: 48px;
     overflow: hidden;
     animation: splashIn 700ms 140ms cubic-bezier(.16, 1, .3, 1) both;
+  }
+  .splash-note {
+    margin: 0 0 16px;
+    color: rgba(255, 255, 255, 0.55);
+    font-size: 13px;
+    line-height: 1.35;
+    max-height: 40px;
+    overflow: hidden;
+    animation: splashIn 700ms 170ms cubic-bezier(.16, 1, .3, 1) both;
   }
   #splash-go {
     border: 0;
@@ -983,7 +994,8 @@
   }
   #splash.loading .splash-word .lead,
   #splash.loading .splash-word .rev { animation: none; }
-  #splash.loading .splash-line {
+  #splash.loading .splash-line,
+  #splash.loading .splash-note {
     animation: splashExitLine 520ms 40ms cubic-bezier(.16, 1, .3, 1) forwards;
     pointer-events: none;
   }
@@ -1020,13 +1032,13 @@
       opacity: 1;
       transform: translateY(0);
       max-height: 48px;
-      margin: 8px 0 16px;
     }
     to {
       opacity: 0;
       transform: translateY(-14px);
       max-height: 0;
-      margin: 0;
+      margin-top: 0;
+      margin-bottom: 0;
     }
   }
   @keyframes splashExitGo {
@@ -1137,8 +1149,22 @@
       text-overflow: clip;
       letter-spacing: -0.04em;
     }
-    body:not([data-frame="gif"]) .status,
     body:not([data-frame="gif"]) .today { display: none; }
+    /* Visually hide status on phone, keep it in the a11y tree for aria-live. */
+    body:not([data-frame="gif"]) .status {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      clip-path: inset(50%);
+      border: 0;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    body:not([data-frame="gif"]) .status .dot { display: none; }
     body:not([data-frame="gif"]) .search {
       order: 0;
       width: auto;
@@ -1327,13 +1353,37 @@
       background: var(--green-wash);
       border-color: rgba(35, 115, 124, 0.28);
     }
-    body:not([data-frame="gif"]) .open-goran {
-      margin-top: 0;
+    body:not([data-frame="gif"]) .list-cue:not([hidden]) {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
       margin-bottom: 8px;
+      max-width: 100%;
+    }
+    body:not([data-frame="gif"]) .list-cue:not([hidden]) .list-done {
+      display: inline-flex;
+      align-items: center;
+      max-width: 100%;
+      box-sizing: border-box;
+      border-radius: 999px;
+      padding: 5px 10px;
+      background: var(--stone-bg);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    body:not([data-frame="gif"]) .list-cue .open-goran {
+      margin-top: 0;
+      margin-bottom: 0;
       padding: 9px 12px;
       border-radius: 12px;
     }
-    body:not([data-frame="gif"]).reading .open-goran {
+    body:not([data-frame="gif"]).reading .list-cue {
       display: none !important;
     }
     body:not([data-frame="gif"]) .list-menu.is-open {
@@ -1487,6 +1537,7 @@
     <div class="splash-mark"><svg viewBox="0 0 32 32" width="104" height="104" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#6FE7DF"/><path fill="#01293A" d="M8 13h16v8.8a1.6 1.6 0 0 1-1.6 1.6H9.6A1.6 1.6 0 0 1 8 21.8V13z"/><path fill="none" stroke="#01293A" stroke-width="1.6" stroke-linejoin="round" d="M8.5 13.4 16 19.2l7.5-5.8"/><path fill="none" stroke="#01293A" stroke-width="1.7" stroke-linecap="round" d="M20 9.1c1.5.9 2.4 2.1 2.5 3.5"/><path fill="none" stroke="#01293A" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="M21.1 7.4l.6 2.4 2.3-.2"/></svg></div>
     <div class="splash-word"><span class="lead">Lead</span> <span class="rev">Revival</span></div>
     <p class="splash-line" id="splash-line">Old leads, written to again.</p>
+    <p class="splash-note" id="splash-note">A simulation of following up on old enquiries.</p>
     <div class="splash-cta">
       <button type="button" id="splash-go">Start</button>
       <div class="splash-load" id="splash-load" aria-live="polite" aria-busy="false">
@@ -1524,7 +1575,7 @@ const UI = {
     follow: "Follow-ups",
     mailbox: "Mailbox",
     note: "Replies land here on their own.",
-    status: "Working in the background",
+    status: "Demo in progress",
     statusDone: "Demo complete",
     openGoran: "Open Goran’s reply",
     pickMail: "Select a message",
@@ -1559,6 +1610,7 @@ const UI = {
     sortAmount: "Highest amount",
     toTop: "Back to top",
     tagline: "Old leads, written to again.",
+    simNote: "A simulation of following up on old enquiries.",
     quote: "Our follow-up",
     roleUs: "Company",
     roleThem: "Client",
@@ -1567,6 +1619,7 @@ const UI = {
     toUs: "To upiti@pavletic-gradnja.hr",
     replied: (n) => n + " of " + SENT + " replied",
     jobs: (n) => "From customer replies",
+    valued: (n) => n + " enquiries with a listed amount",
     replyTo: (name) => "Reply to " + name,
     replyAction: "Reply",
     suggestLabel: "Suggested replies",
@@ -1644,7 +1697,7 @@ const UI = {
     follow: "Podsjetnici",
     mailbox: "Pošta",
     note: "Odgovori stižu ovdje sami.",
-    status: "Radi u pozadini",
+    status: "Demo u tijeku",
     statusDone: "Demo završen",
     openGoran: "Otvori Goranov odgovor",
     pickMail: "Odaberi poruku",
@@ -1679,6 +1732,7 @@ const UI = {
     sortAmount: "Najveći iznos",
     toTop: "Na vrh",
     tagline: "Stari upiti, opet kontaktirani.",
+    simNote: "Simulacija ponovnog javljanja na stare upite.",
     quote: "Naš podsjetnik",
     roleUs: "Firma",
     roleThem: "Klijent",
@@ -1687,6 +1741,7 @@ const UI = {
     toUs: "Za upiti@pavletic-gradnja.hr",
     replied: (n) => "Javilo se " + n + " od " + SENT,
     jobs: (n) => "Iz odgovora klijenata",
+    valued: (n) => n + " upita s prikazanim iznosom",
     replyTo: (name) => "Odgovor za " + name,
     replyAction: "Odgovori",
     suggestLabel: "Predloženi odgovori",
@@ -2347,6 +2402,9 @@ function targets() {
   const rev = MAIL.filter((m) => isRevived(m) && arrived.has(m.id));
   return { sent: SENT, revived: rev.length, revenue: rev.reduce((s, m) => s + (m.amount || 0), 0) };
 }
+function valuedCount() {
+  return MAIL.filter((m) => isRevived(m) && arrived.has(m.id) && m.amount).length;
+}
 function parseHash() {
   const h = (location.hash || "#hr").slice(1).toLowerCase();
   return {
@@ -2421,6 +2479,7 @@ function render() {
   }).join("");
   const statusText = session.demoDone ? u.statusDone : u.status;
   const showOpenGoran = frame === "live" && session.demoDone && !session.goranOpened && selectedId !== "goran";
+  const showListCue = frame === "live" && session.demoDone;
 
   document.getElementById("app").innerHTML =
     '<header class="top">'
@@ -2450,7 +2509,10 @@ function render() {
     + '<button type="button" class="menu-open" id="filter-open" aria-expanded="false" aria-controls="filter-menu" aria-label="' + esc(u.filterLabel) + '">' + filterIcon() + "</button>"
     + '<button type="button" class="menu-open" id="sort-open" aria-expanded="false" aria-controls="sort-menu" aria-label="' + esc(u.sortLabel) + '">' + sortIcon() + "</button>"
     + "</div></div>"
+    + '<div class="list-cue" id="list-cue"' + (showListCue ? "" : " hidden") + ">"
+    + '<span class="list-done" id="list-done" aria-hidden="true">' + esc(u.statusDone) + "</span>"
     + '<button type="button" class="open-goran" id="open-goran"' + (showOpenGoran ? "" : " hidden") + ">" + esc(u.openGoran) + "</button>"
+    + "</div>"
     + '<div class="list-menu" id="filter-menu">'
     + '<p class="menu-label">' + esc(u.filterLabel) + "</p>"
     + '<div class="filters">'
@@ -2474,13 +2536,14 @@ function render() {
 function paintNumbers() {
   const r = Math.round(shown.revived);
   const money = Math.round(shown.revenue);
+  const valued = (frame === "live" && !started) ? 0 : valuedCount();
   const sent = document.getElementById("num-sent");
   if (!sent) return;
   sent.textContent = String(Math.round(shown.sent));
   document.getElementById("num-rev").textContent = String(r);
   document.getElementById("num-money").textContent = formatMoney(money, lang);
   document.getElementById("sub-rev").textContent = ui().replied(r);
-  document.getElementById("sub-money").textContent = ui().jobs(r);
+  document.getElementById("sub-money").textContent = frame === "live" ? ui().valued(valued) : ui().jobs(r);
   const peek = document.getElementById("stats-peek");
   if (peek) peek.textContent = formatMoney(money, lang);
   const inbox = document.getElementById("inbox-count");
@@ -2757,10 +2820,12 @@ function toggleLang() {
 function syncSplash() {
   const go = document.getElementById("splash-go");
   const line = document.getElementById("splash-line");
+  const note = document.getElementById("splash-note");
   const loadText = document.getElementById("splash-load-text");
   if (!go || !line) return;
   go.textContent = ui().start;
   line.textContent = ui().tagline;
+  if (note) note.textContent = ui().simNote;
   if (loadText) loadText.textContent = ui().loading;
   syncLangControls();
   syncThemeControls();
@@ -2930,6 +2995,7 @@ function beginLive() {
   document.querySelectorAll(".row:not(.is-hidden)").forEach((row, i) => {
     row.style.animationDelay = (0.16 + Math.min(i, 8) * 0.035) + "s";
   });
+  if (!phoneLayout() && !selectedId) select("katarina", false);
   const reader = document.getElementById("reader");
   if (reader) {
     reader.classList.remove("is-opening");
@@ -3181,6 +3247,11 @@ function syncDemoChrome() {
   const u = ui();
   if (label) label.textContent = session.demoDone ? u.statusDone : u.status;
   if (status) status.classList.toggle("is-done", !!session.demoDone);
+  const cue = document.getElementById("list-cue");
+  const done = document.getElementById("list-done");
+  const showCue = frame === "live" && session.demoDone;
+  if (cue) cue.hidden = !showCue;
+  if (done) done.textContent = u.statusDone;
   const btn = document.getElementById("open-goran");
   if (btn) {
     const show = frame === "live" && session.demoDone && !session.goranOpened && selectedId !== "goran";

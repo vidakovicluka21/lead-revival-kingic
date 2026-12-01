@@ -612,6 +612,85 @@
     from { opacity: 0.4; }
     to { opacity: 1; }
   }
+  .back {
+    display: none;
+    align-items: center;
+    gap: 4px;
+    margin: 0 0 8px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--teal-mid);
+    font-size: 14px;
+    font-weight: 700;
+  }
+  @media (max-width: 860px) {
+    body:not([data-frame="gif"]) .top {
+      height: auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 10px;
+      padding: 10px 12px 8px;
+    }
+    body:not([data-frame="gif"]) .brand-wrap { flex: 1 1 auto; }
+    body:not([data-frame="gif"]) .status,
+    body:not([data-frame="gif"]) .today { display: none; }
+    body:not([data-frame="gif"]) .search { order: 3; width: 100%; flex: 1 1 100%; }
+    body:not([data-frame="gif"]) .search input,
+    body:not([data-frame="gif"]) .composer textarea { font-size: 16px; }
+    body:not([data-frame="gif"]) .right { margin-left: auto; }
+    body:not([data-frame="gif"]) .cards-wrap { padding: 8px 12px 6px; }
+    body:not([data-frame="gif"]) .cards { gap: 8px; }
+    body:not([data-frame="gif"]) .card { padding: 8px 8px 7px; }
+    body:not([data-frame="gif"]) .card h2 { font-size: 11.5px; }
+    body:not([data-frame="gif"]) .num {
+      font-size: 18px;
+      margin: 4px 0 2px;
+      white-space: nowrap;
+      letter-spacing: -0.03em;
+    }
+    body:not([data-frame="gif"]) .sub { font-size: 11px; }
+    body:not([data-frame="gif"]) .mail {
+      margin: 0 8px 8px;
+      flex-direction: column;
+      position: relative;
+    }
+    body:not([data-frame="gif"]) .sidebar {
+      width: auto;
+      flex: none;
+      flex-direction: row;
+      align-items: center;
+      gap: 4px;
+      padding: 8px;
+      border-right: 0;
+      border-bottom: 1px solid var(--line);
+      overflow-x: auto;
+    }
+    body:not([data-frame="gif"]) .nav {
+      width: auto;
+      flex: none;
+      white-space: nowrap;
+      padding: 7px 10px;
+    }
+    body:not([data-frame="gif"]) .side-foot { display: none; }
+    body:not([data-frame="gif"]) .list { width: auto; flex: 1; border-right: 0; }
+    body:not([data-frame="gif"]) .reader { display: none; }
+    body:not([data-frame="gif"]).reading .reader {
+      display: flex;
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+    }
+    body:not([data-frame="gif"]) .back { display: inline-flex; }
+    body:not([data-frame="gif"]) .reader-scroll { padding: 12px 14px 8px; }
+    body:not([data-frame="gif"]) .r-subject { font-size: 18px; margin: 0 0 12px; }
+    body:not([data-frame="gif"]) .composer {
+      padding: 8px 12px calc(10px + env(safe-area-inset-bottom));
+    }
+    body:not([data-frame="gif"]) .composer textarea { min-height: 64px; }
+    body:not([data-frame="gif"]) .composer-from { display: none; }
+    body:not([data-frame="gif"]) .splash-word { font-size: 34px; }
+  }
 </style>
 </head>
 <body>
@@ -1221,6 +1300,9 @@ let bound = false;
 let started = false;
 
 function ui() { return UI[lang]; }
+function phoneLayout() {
+  return frame !== "gif" && window.matchMedia("(max-width: 860px)").matches;
+}
 function esc(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -1506,11 +1588,13 @@ function select(id, animate) {
   const reader = document.getElementById("reader");
   reader.innerHTML =
     '<div class="reader-scroll">'
+    + '<button type="button" class="back">‹ ' + esc(u.inbox) + "</button>"
     + '<h2 class="r-subject">' + esc(copy.subject) + "</h2>"
     + '<div class="thread">' + firm + client + sent + "</div>"
     + note
     + "</div>"
     + composerHtml(m);
+  if (phoneLayout() && animate !== false) document.body.classList.add("reading");
   if (animate !== false && started && frame === "live") {
     reader.classList.remove("is-opening");
     void reader.offsetWidth;
@@ -1519,6 +1603,7 @@ function select(id, animate) {
 }
 function setFilter(next) {
   filter = next;
+  document.body.classList.remove("reading");
   const u = ui();
   document.querySelectorAll(".nav").forEach((n) => n.classList.toggle("on", n.dataset.filter === filter));
   const title = document.getElementById("list-title");
@@ -1561,6 +1646,7 @@ function boot() {
   filter = "all";
   query = "";
   document.documentElement.lang = lang;
+  document.body.classList.remove("reading");
   document.body.dataset.frame = frame;
   document.body.dataset.lang = lang;
   arrived = new Set(MAIL.filter((m) => frame === "still" || !m.later).map((m) => m.id));
@@ -1605,6 +1691,10 @@ function bind() {
     const langBtn = e.target.closest("[data-set-lang]");
     if (langBtn) {
       if (langBtn.dataset.setLang !== lang) location.hash = langBtn.dataset.setLang;
+      return;
+    }
+    if (e.target.closest(".back")) {
+      document.body.classList.remove("reading");
       return;
     }
     const nav = e.target.closest(".nav");

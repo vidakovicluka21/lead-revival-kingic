@@ -148,38 +148,97 @@
   }
   .today { color: var(--faint); font-size: 13px; white-space: nowrap; }
   .langs {
-    display: flex;
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: stretch;
+    margin: 0;
     padding: 3px;
+    min-height: 32px;
+    min-width: 74px;
+    border: 0;
     background: var(--stone-bg);
     border-radius: 9px;
-    gap: 2px;
+    color: var(--muted);
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
   }
-  .langs button {
-    border: 0;
-    background: transparent;
+  .langs-thumb {
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    left: 3px;
+    width: calc(50% - 3px);
+    border-radius: 7px;
+    background: var(--paper);
+    box-shadow: 0 1px 2px rgba(1, 41, 58, 0.08);
+    transition: transform 280ms cubic-bezier(.16, 1, .3, 1);
+    pointer-events: none;
+  }
+  .langs[data-on="hr"] .langs-thumb,
+  .langs[data-on="dark"] .langs-thumb {
+    transform: translateX(100%);
+  }
+  .langs .opt {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    padding: 5px 9px;
     font-size: 12.5px;
     font-weight: 700;
     letter-spacing: 0.02em;
     color: var(--muted);
-    padding: 5px 9px;
-    border-radius: 7px;
+    transition: color 200ms ease;
+    pointer-events: none;
   }
-  .langs button.on {
-    background: var(--paper);
-    color: var(--ink);
-    box-shadow: 0 1px 2px rgba(1, 41, 58, 0.08);
+  .langs .opt.on { color: var(--ink); }
+  .langs.theme-toggle {
+    min-width: 68px;
   }
-  [data-set-theme] {
-    width: 30px;
-    height: 26px;
-    padding: 0;
-    display: grid;
-    place-items: center;
-  }
-  [data-set-theme] .theme-lbl { display: none; }
-  [data-set-theme] .theme-ico { display: block; }
+  .langs.theme-toggle .opt { padding: 0 8px; }
+  .langs .theme-ico { display: block; }
   body[data-frame="still"] .langs,
   body[data-frame="gif"] .langs { display: none; }
+  html.theme-anim,
+  html.theme-anim body,
+  html.theme-anim #app,
+  html.theme-anim #app *,
+  html.theme-anim #splash,
+  html.theme-anim #splash * {
+    transition: background-color 0.38s ease, color 0.38s ease, border-color 0.38s ease, box-shadow 0.38s ease, fill 0.38s ease, stroke 0.38s ease, opacity 0.38s ease !important;
+  }
+  #app.swap-out,
+  #splash.swap-out {
+    opacity: 0;
+    transition: opacity 160ms ease;
+  }
+  #app.swap-in,
+  #splash.swap-in {
+    opacity: 1;
+    transition: opacity 240ms ease;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .langs-thumb { transition: none; }
+    html.theme-anim,
+    html.theme-anim body,
+    html.theme-anim #app,
+    html.theme-anim #app *,
+    html.theme-anim #splash,
+    html.theme-anim #splash *,
+    #app.swap-out,
+    #splash.swap-out,
+    #app.swap-in,
+    #splash.swap-in {
+      transition: none !important;
+    }
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 320ms;
+    animation-timing-function: ease;
+  }
   .stats-open,
   .to-top { display: none; }
   .list-actions { display: flex; flex: none; align-items: center; gap: 6px; }
@@ -779,25 +838,27 @@
     animation: splashIn 700ms 200ms cubic-bezier(.16, 1, .3, 1) both;
   }
   #splash-go:hover { transform: translateY(-1px); }
-  .splash-langs {
-    display: flex;
+  .splash-langs.langs {
+    display: grid;
     justify-content: center;
-    gap: 6px;
-    margin-top: 10px;
+    margin: 10px auto 0;
+    min-width: 88px;
+    min-height: 36px;
     max-height: 40px;
     overflow: hidden;
+    background: rgba(255, 255, 255, 0.08);
     animation: splashIn 700ms 260ms cubic-bezier(.16, 1, .3, 1) both;
   }
-  .splash-langs button {
-    border: 0;
-    background: transparent;
-    color: rgba(255, 255, 255, 0.45);
-    font-size: 12.5px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    padding: 6px 8px;
+  .splash-langs .langs-thumb {
+    background: rgba(255, 255, 255, 0.18);
+    box-shadow: none;
   }
-  .splash-langs button.on { color: #fff; }
+  .splash-langs .opt {
+    color: rgba(255, 255, 255, 0.45);
+    letter-spacing: 0.04em;
+    padding: 6px 10px;
+  }
+  .splash-langs .opt.on { color: #fff; }
   .splash-cta {
     position: relative;
     display: grid;
@@ -1075,11 +1136,17 @@
       gap: 6px;
       flex-wrap: nowrap;
     }
-    body:not([data-frame="gif"]) .langs { padding: 2px; }
-    body:not([data-frame="gif"]) .langs button { padding: 4px 7px; font-size: 11.5px; }
-    body:not([data-frame="gif"]) [data-set-theme] {
-      width: 30px;
-      height: 26px;
+    body:not([data-frame="gif"]) .langs {
+      padding: 3px;
+      min-height: 36px;
+      min-width: 78px;
+    }
+    body:not([data-frame="gif"]) .langs .opt {
+      padding: 6px 10px;
+      font-size: 11.5px;
+    }
+    body:not([data-frame="gif"]) .langs.theme-toggle {
+      min-width: 72px;
     }
     body:not([data-frame="gif"]) .cards-wrap {
       padding: 8px 10px;
@@ -1344,10 +1411,11 @@
         <p class="splash-load-text" id="splash-load-text"></p>
       </div>
     </div>
-    <div class="splash-langs" role="group" aria-label="Language">
-      <button type="button" data-set-lang="en">EN</button>
-      <button type="button" data-set-lang="hr" class="on">HR</button>
-    </div>
+    <button type="button" class="splash-langs langs" data-toggle-lang data-on="hr" aria-label="Language">
+      <span class="langs-thumb" aria-hidden="true"></span>
+      <span class="opt">EN</span>
+      <span class="opt on">HR</span>
+    </button>
   </div>
 </div>
 <div id="app"></div>
@@ -2177,14 +2245,9 @@ function render() {
     + '<span class="search-hint">' + esc(u.searchShort) + "</span>"
     + '<input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="' + esc(u.searchShort) + '" aria-label="' + esc(u.search) + '"></label>'
     + '<div class="right">'
-    + '<div class="langs" role="group" aria-label="Language"><button type="button" data-set-lang="en"' + (lang === "en" ? ' class="on"' : "") + '>EN</button><button type="button" data-set-lang="hr"' + (lang === "hr" ? ' class="on"' : "") + ">HR</button></div>"
-    + '<div class="langs" role="group" aria-label="Theme">'
-    + '<button type="button" data-set-theme="light"' + (currentTheme() === "light" ? ' class="on"' : "") + ' aria-label="' + esc(u.light) + '">'
-    + '<svg class="theme-ico" width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" d="M8 1.6v1.5M8 12.9v1.5M1.6 8h1.5M12.9 8h1.5M3.3 3.3l1.1 1.1M11.6 11.6l1.1 1.1M3.3 12.7l1.1-1.1M11.6 4.4l1.1-1.1"/></svg>'
-    + '<span class="theme-lbl">' + esc(u.light) + "</span></button>"
-    + '<button type="button" data-set-theme="dark"' + (currentTheme() === "dark" ? ' class="on"' : "") + ' aria-label="' + esc(u.dark) + '">'
-    + '<svg class="theme-ico" width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" d="M13.2 10.2A5.4 5.4 0 0 1 5.8 2.8 5.6 5.6 0 1 0 13.2 10.2z"/></svg>'
-    + '<span class="theme-lbl">' + esc(u.dark) + "</span></button></div></div>"
+    + langToggleHtml()
+    + themeToggleHtml()
+    + "</div>"
     + "</header>"
     + '<section class="cards-wrap" id="cards-wrap" aria-label="' + esc(u.statsMenu) + '">'
     + '<button type="button" class="stats-open" id="stats-open" aria-expanded="false" aria-controls="cards">'
@@ -2375,16 +2438,109 @@ function sendReply() {
   const form = document.getElementById("composer");
   if (form && phoneLayout()) form.classList.remove("is-open");
 }
+function reduceMotion() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+function sunSvg() {
+  return '<svg class="theme-ico" width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" d="M8 1.6v1.5M8 12.9v1.5M1.6 8h1.5M12.9 8h1.5M3.3 3.3l1.1 1.1M11.6 11.6l1.1 1.1M3.3 12.7l1.1-1.1M11.6 4.4l1.1-1.1"/></svg>';
+}
+function moonSvg() {
+  return '<svg class="theme-ico" width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" d="M13.2 10.2A5.4 5.4 0 0 1 5.8 2.8 5.6 5.6 0 1 0 13.2 10.2z"/></svg>';
+}
+function langToggleHtml() {
+  return '<button type="button" class="langs" data-toggle-lang data-on="' + lang + '" aria-label="' + esc(lang === "hr" ? "English" : "Hrvatski") + '">'
+    + '<span class="langs-thumb" aria-hidden="true"></span>'
+    + '<span class="opt' + (lang === "en" ? " on" : "") + '">EN</span>'
+    + '<span class="opt' + (lang === "hr" ? " on" : "") + '">HR</span>'
+    + "</button>";
+}
+function themeToggleHtml() {
+  const theme = currentTheme();
+  const nextLabel = theme === "dark" ? ui().light : ui().dark;
+  return '<button type="button" class="langs theme-toggle" data-toggle-theme data-on="' + theme + '" aria-label="' + esc(nextLabel) + '">'
+    + '<span class="langs-thumb" aria-hidden="true"></span>'
+    + '<span class="opt' + (theme === "light" ? " on" : "") + '">' + sunSvg() + "</span>"
+    + '<span class="opt' + (theme === "dark" ? " on" : "") + '">' + moonSvg() + "</span>"
+    + "</button>";
+}
 function currentTheme() {
   return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
 }
+function syncThemeControls() {
+  const theme = currentTheme();
+  const nextLabel = theme === "dark" ? ui().light : ui().dark;
+  document.querySelectorAll("[data-toggle-theme]").forEach((button) => {
+    button.dataset.on = theme;
+    button.setAttribute("aria-label", nextLabel);
+    const opts = button.querySelectorAll(".opt");
+    if (opts[0]) opts[0].classList.toggle("on", theme === "light");
+    if (opts[1]) opts[1].classList.toggle("on", theme === "dark");
+  });
+}
+function syncLangControls() {
+  document.querySelectorAll("[data-toggle-lang]").forEach((button) => {
+    button.dataset.on = lang;
+    button.setAttribute("aria-label", lang === "hr" ? "English" : "Hrvatski");
+    const opts = button.querySelectorAll(".opt");
+    if (opts[0]) opts[0].classList.toggle("on", lang === "en");
+    if (opts[1]) opts[1].classList.toggle("on", lang === "hr");
+  });
+}
+function runThemeSwap(fn) {
+  if (reduceMotion()) {
+    fn();
+    return;
+  }
+  if (document.startViewTransition) {
+    document.startViewTransition(fn);
+    return;
+  }
+  document.documentElement.classList.add("theme-anim");
+  fn();
+  later(() => document.documentElement.classList.remove("theme-anim"), 420);
+}
+function runLangSwap(fn) {
+  if (reduceMotion()) {
+    fn();
+    return;
+  }
+  if (document.startViewTransition) {
+    document.startViewTransition(fn);
+    return;
+  }
+  const nodes = [document.getElementById("app"), document.getElementById("splash")].filter(Boolean);
+  nodes.forEach((el) => {
+    el.classList.remove("swap-in");
+    el.classList.add("swap-out");
+  });
+  later(() => {
+    fn();
+    nodes.forEach((el) => {
+      el.classList.remove("swap-out");
+      el.classList.add("swap-in");
+    });
+    later(() => nodes.forEach((el) => el.classList.remove("swap-in")), 260);
+  }, 150);
+}
 function applyTheme(next) {
   const theme = next === "dark" ? "dark" : "light";
-  document.documentElement.setAttribute("data-theme", theme);
-  try { localStorage.setItem("lr-theme", theme); } catch (e) {}
-  document.querySelectorAll("[data-set-theme]").forEach((button) => {
-    button.classList.toggle("on", button.dataset.setTheme === theme);
+  if (theme === currentTheme()) return;
+  runThemeSwap(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+    try { localStorage.setItem("lr-theme", theme); } catch (e) {}
+    syncThemeControls();
   });
+}
+function toggleTheme() {
+  applyTheme(currentTheme() === "dark" ? "light" : "dark");
+}
+function toggleLang() {
+  const next = lang === "hr" ? "en" : "hr";
+  if ((location.hash || "").replace(/^#/, "").toLowerCase().startsWith(next)) {
+    switchLang(next);
+    return;
+  }
+  location.hash = next;
 }
 function syncSplash() {
   const go = document.getElementById("splash-go");
@@ -2394,17 +2550,8 @@ function syncSplash() {
   go.textContent = ui().start;
   line.textContent = ui().tagline;
   if (loadText) loadText.textContent = ui().loading;
-  const u = ui();
-  document.querySelectorAll("[data-set-theme]").forEach((button) => {
-    const label = button.querySelector(".theme-lbl");
-    const name = button.dataset.setTheme === "dark" ? u.dark : u.light;
-    if (label) label.textContent = name;
-    button.setAttribute("aria-label", name);
-    button.classList.toggle("on", button.dataset.setTheme === currentTheme());
-  });
-  document.querySelectorAll("[data-set-lang]").forEach((button) => {
-    button.classList.toggle("on", button.dataset.setLang === lang);
-  });
+  syncLangControls();
+  syncThemeControls();
 }
 function stopNet() {
   cancelAnimationFrame(netRaf);
@@ -2835,32 +2982,37 @@ function syncFilterChrome() {
 }
 function switchLang(next) {
   if (next === lang) return;
-  const keepId = selectedId;
-  const reading = document.body.classList.contains("reading");
-  lang = next;
-  document.documentElement.lang = lang;
-  document.body.dataset.lang = lang;
-  render();
-  applySort();
-  syncFilterChrome();
-  syncVisibility();
-  pinChrome();
-  paintNumbers();
-  document.querySelectorAll(".sub").forEach((el) => el.classList.add("on"));
-  if (keepId) select(keepId, false);
-  if (reading) document.body.classList.add("reading");
-  const box = document.getElementById("q");
-  const wrap = document.getElementById("search-wrap");
-  if (box && query) {
-    box.value = query;
-    if (wrap) wrap.classList.add("is-open");
-  }
-  syncToTop();
-  audit();
+  runLangSwap(() => {
+    const keepId = selectedId;
+    const reading = document.body.classList.contains("reading");
+    lang = next;
+    document.documentElement.lang = lang;
+    document.body.dataset.lang = lang;
+    render();
+    applySort();
+    syncFilterChrome();
+    syncVisibility();
+    pinChrome();
+    paintNumbers();
+    document.querySelectorAll(".sub").forEach((el) => el.classList.add("on"));
+    if (keepId) select(keepId, false);
+    if (reading) document.body.classList.add("reading");
+    const box = document.getElementById("q");
+    const wrap = document.getElementById("search-wrap");
+    if (box && query) {
+      box.value = query;
+      if (wrap) wrap.classList.add("is-open");
+    }
+    syncLangControls();
+    syncThemeControls();
+    syncToTop();
+    if (!started) syncSplash();
+    audit();
+  });
 }
 function onHashChange() {
   const parsed = parseHash();
-  if (started && frame === "live" && parsed.frame === "live") {
+  if (frame === "live" && parsed.frame === "live") {
     switchLang(parsed.lang);
     return;
   }
@@ -2921,14 +3073,12 @@ function bind() {
       enterFromSplash();
       return;
     }
-    const themeBtn = e.target.closest("[data-set-theme]");
-    if (themeBtn) {
-      applyTheme(themeBtn.dataset.setTheme);
+    if (e.target.closest("[data-toggle-theme]")) {
+      toggleTheme();
       return;
     }
-    const langBtn = e.target.closest("[data-set-lang]");
-    if (langBtn) {
-      if (langBtn.dataset.setLang !== lang) location.hash = langBtn.dataset.setLang;
+    if (e.target.closest("[data-toggle-lang]")) {
+      toggleLang();
       return;
     }
     if (e.target.closest(".back")) {

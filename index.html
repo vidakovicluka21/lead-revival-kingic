@@ -441,6 +441,13 @@
     text-align: left;
   }
   .row:hover { background: var(--line-soft); }
+  .row.unread {
+    background: var(--green-wash);
+    box-shadow: inset 3px 0 0 var(--cyan);
+  }
+  .row.unread .who { font-weight: 750; }
+  .row.unread .subj { font-weight: 700; }
+  .row.unread .time { color: var(--teal-mid); font-weight: 650; }
   .row.selected { background: var(--green-wash); box-shadow: inset 3px 0 0 var(--teal-mid); }
   .row:focus { outline: none; }
   .row:focus-visible { outline: 2px solid var(--teal-mid); outline-offset: -2px; }
@@ -455,7 +462,6 @@
       max-height: 0;
       padding-top: 0;
       padding-bottom: 0;
-      box-shadow: inset 3px 0 0 transparent;
     }
     42% {
       opacity: 1;
@@ -463,15 +469,11 @@
       max-height: 96px;
       padding-top: 10px;
       padding-bottom: 11px;
-      background: var(--green-wash);
-      box-shadow: inset 3px 0 0 var(--teal-mid);
     }
     100% {
       opacity: 1;
       transform: none;
       max-height: 96px;
-      background: transparent;
-      box-shadow: inset 3px 0 0 transparent;
     }
   }
   .avatar {
@@ -1270,6 +1272,10 @@
       border-radius: 14px;
       background: var(--paper);
     }
+    body:not([data-frame="gif"]) .row.unread {
+      background: var(--green-wash);
+      border-color: rgba(111, 231, 223, 0.55);
+    }
     body:not([data-frame="gif"]) .row.selected {
       border-color: rgba(35, 115, 124, 0.28);
     }
@@ -1448,14 +1454,14 @@ const UI = {
     listAll: "Inbox",
     listAllSub: "Latest replies and follow-ups",
     listRev: "Revived",
-    listRevSub: "These are the jobs in the figure above.",
+    listRevSub: "Customer replies counted above.",
     listWait: "Follow-ups",
     listWaitSub: "Sent on its own. Still waiting.",
     sentLabel: "Emails sent",
     sentSub: "Last 30 days, from the old list",
     revLabel: "Leads revived",
-    moneyLabel: "Revenue from revived leads",
-    minMoney: "Revenue",
+    moneyLabel: "Value of revived enquiries",
+    minMoney: "Value",
     tagRev: "Revived",
     tagWait: "Follow-up",
     waiting: "No reply yet. This one went out on its own.",
@@ -1465,7 +1471,7 @@ const UI = {
     light: "Light",
     dark: "Dark",
     statsMenu: "Results",
-    statsPeek: "Revenue",
+    statsPeek: "Value",
     viewMenu: "View and sort",
     filterLabel: "Show",
     sortLabel: "Sort",
@@ -1480,7 +1486,7 @@ const UI = {
     toThem: (email) => "From Pavletić gradnja · to " + email,
     toUs: "To upiti@pavletic-gradnja.hr",
     replied: (n) => n + " of " + SENT + " replied",
-    jobs: (n) => n + " confirmed job" + (n === 1 ? "" : "s"),
+    jobs: (n) => "From customer replies",
     replyTo: (name) => "Reply to " + name,
     suggestLabel: "Suggested replies",
     placeholder: "Write to the client…",
@@ -1512,14 +1518,14 @@ const UI = {
     listAll: "Primljeno",
     listAllSub: "Zadnji odgovori i podsjetnici",
     listRev: "Oživljeno",
-    listRevSub: "Zbroj ovih poslova je prihod gore.",
+    listRevSub: "Odgovori klijenata u brojci gore.",
     listWait: "Podsjetnici",
     listWaitSub: "Poslano samo. Još čekamo odgovor.",
     sentLabel: "Poslani emailovi",
     sentSub: "Zadnjih 30 dana, sa stare liste",
     revLabel: "Oživljeni upiti",
-    moneyLabel: "Prihod od oživljenih upita",
-    minMoney: "Prihod",
+    moneyLabel: "Vrijednost oživljenih upita",
+    minMoney: "Vrijednost",
     tagRev: "Oživljeno",
     tagWait: "Podsjetnik",
     waiting: "Još nema odgovora. Ovaj je otišao sam.",
@@ -1529,7 +1535,7 @@ const UI = {
     light: "Svijetlo",
     dark: "Tamno",
     statsMenu: "Rezultati",
-    statsPeek: "Prihod",
+    statsPeek: "Vrijednost",
     viewMenu: "Prikaz i poredak",
     filterLabel: "Prikaz",
     sortLabel: "Poredak",
@@ -1544,7 +1550,7 @@ const UI = {
     toThem: (email) => "Od Pavletić gradnja · za " + email,
     toUs: "Za upiti@pavletic-gradnja.hr",
     replied: (n) => "Javilo se " + n + " od " + SENT,
-    jobs: (n) => n + " potvrđenih poslova",
+    jobs: (n) => "Iz odgovora klijenata",
     replyTo: (name) => "Odgovor za " + name,
     suggestLabel: "Predloženi odgovori",
     placeholder: "Napišite klijentu…",
@@ -2048,12 +2054,38 @@ const MAIL = [
   }
 ];
 
+const GORAN_REPLY = {
+  en: {
+    subject: "Re: Bathroom in Sesvete",
+    snippet: "The plumber finished. Can we pick this up again?",
+    when: "09:26",
+    fullWhen: "Tue 1 Dec, 09:26",
+    body: [
+      "Hi,",
+      "The plumber finally moved the stack last week. We're ready to continue with the bathroom in Sesvete if you still have that winter gap.",
+      "Goran Ivić"
+    ]
+  },
+  hr: {
+    subject: "Re: Kupaonica u Sesvetama",
+    snippet: "Vodoinstalater je gotov. Možemo li nastaviti?",
+    when: "09:26",
+    fullWhen: "uto 1. pro, 09:26",
+    body: [
+      "Bok,",
+      "Vodoinstalater je prošli tjedan napokon pomaknuo vertikalni vod. Spremni smo nastaviti s kupaonicom u Sesvetama ako još imate tu zimsku rupu.",
+      "Goran Ivić"
+    ]
+  }
+};
+
 let lang = "hr";
 let frame = "live";
 let filter = "all";
 let sort = "newest";
 let query = "";
 let arrived = new Set();
+let unread = new Set();
 let selectedId = null;
 let shown = { sent: 0, revived: 0, revenue: 0 };
 let drafts = {};
@@ -2067,8 +2099,40 @@ let audioCtx = null;
 let netRaf = 0;
 let netNodes = [];
 let netMouse = { x: 0.5, y: 0.5, on: false };
+let session = { goranReply: false };
 
 function ui() { return UI[lang]; }
+function isRevived(m) {
+  return !!(m.revived || (m.id === "goran" && session.goranReply));
+}
+function threadCopy(m) {
+  const base = m[lang];
+  if (m.id !== "goran" || !session.goranReply) return base;
+  const reply = GORAN_REPLY[lang];
+  return {
+    subject: reply.subject,
+    snippet: reply.snippet,
+    body: reply.body,
+    quote: base.body
+  };
+}
+function mailWhen(m) {
+  if (m.id === "goran" && session.goranReply) return GORAN_REPLY[lang].when;
+  return m.when[lang];
+}
+function mailFullWhen(m) {
+  if (m.id === "goran" && session.goranReply) return GORAN_REPLY[lang].fullWhen;
+  return m.fullWhen[lang];
+}
+function mailQuoteWhen(m) {
+  if (m.id === "goran" && session.goranReply) return m.fullWhen[lang];
+  return m.quoteWhen[lang];
+}
+function mailOrder(m, i) {
+  // 09:26 reply is newer than Elena/Stjepan — pin to top for "newest"
+  if (m.id === "goran" && session.goranReply) return -1;
+  return i;
+}
 function phoneLayout() {
   return frame !== "gif" && window.matchMedia("(max-width: 860px)").matches;
 }
@@ -2091,8 +2155,8 @@ function initials(name) {
   return ((p[0] ? p[0][0] : "") + (p[1] ? p[1][0] : "")).toLocaleUpperCase("hr");
 }
 function targets() {
-  const rev = MAIL.filter((m) => m.revived && arrived.has(m.id));
-  return { sent: SENT, revived: rev.length, revenue: rev.reduce((s, m) => s + m.amount, 0) };
+  const rev = MAIL.filter((m) => isRevived(m) && arrived.has(m.id));
+  return { sent: SENT, revived: rev.length, revenue: rev.reduce((s, m) => s + (m.amount || 0), 0) };
 }
 function parseHash() {
   const h = (location.hash || "#hr").slice(1).toLowerCase();
@@ -2149,16 +2213,18 @@ function sortIcon() {
 function render() {
   const u = ui();
   const rows = MAIL.map((m, i) => {
-    const copy = m[lang];
-    const who = m.revived ? esc(m.name) : esc(u.toUs.startsWith("Za") || lang === "hr" ? "Za: " + m.name : "To: " + m.name);
-    const tag = m.revived
+    const copy = threadCopy(m);
+    const revived = isRevived(m);
+    const who = revived ? esc(m.name) : esc(u.toUs.startsWith("Za") || lang === "hr" ? "Za: " + m.name : "To: " + m.name);
+    const tag = revived
       ? '<span class="tag rev">' + esc(u.tagRev) + "</span>"
       : '<span class="tag wait">' + esc(u.tagWait) + "</span>";
-    const amt = m.revived ? '<span class="amt">' + esc(formatMoney(m.amount, lang)) + "</span>" : "";
+    const amt = revived && m.amount ? '<span class="amt">' + esc(formatMoney(m.amount, lang)) + "</span>" : "";
     const hidden = arrived.has(m.id) ? "" : " is-hidden";
-    return '<button class="row' + (m.revived ? "" : " wait") + hidden + '" type="button" data-id="' + m.id + '" data-revived="' + (m.revived ? "1" : "0") + '" data-amount="' + (m.amount || 0) + '" data-order="' + i + '" data-name="' + esc(m.name) + '">'
+    const unreadCls = unread.has(m.id) ? " unread" : "";
+    return '<button class="row' + (revived ? "" : " wait") + unreadCls + hidden + '" type="button" data-id="' + m.id + '" data-revived="' + (revived ? "1" : "0") + '" data-amount="' + (m.amount || 0) + '" data-order="' + mailOrder(m, i) + '" data-name="' + esc(m.name) + '">'
       + '<span class="avatar" style="background:' + INK[m.id] + '">' + esc(initials(m.name)) + "</span>"
-      + '<span class="row-top"><span class="who">' + who + "</span>" + tag + '<span class="time">' + esc(m.when[lang]) + "</span></span>"
+      + '<span class="row-top"><span class="who">' + who + "</span>" + tag + '<span class="time">' + esc(mailWhen(m)) + "</span></span>"
       + '<span class="subj">' + esc(copy.subject) + "</span>"
       + '<span class="snip-line"><span class="snip">' + esc(copy.snippet) + "</span>" + amt + "</span>"
       + "</button>";
@@ -2232,7 +2298,7 @@ function paintNumbers() {
   MAIL.forEach((m) => {
     if (!arrived.has(m.id)) return;
     nInbox += 1;
-    if (!m.revived) nWait += 1;
+    if (!isRevived(m)) nWait += 1;
   });
   if (inbox) inbox.textContent = String(nInbox);
   if (count) count.textContent = String(r);
@@ -2260,10 +2326,11 @@ function tweenTo(goal, ms) {
 }
 function isShown(m) {
   if (!arrived.has(m.id)) return false;
-  if (filter === "revived" && !m.revived) return false;
-  if (filter === "waiting" && m.revived) return false;
+  const revived = isRevived(m);
+  if (filter === "revived" && !revived) return false;
+  if (filter === "waiting" && revived) return false;
   if (query) {
-    const copy = m[lang];
+    const copy = threadCopy(m);
     const hay = (m.name + " " + m.email + " " + copy.subject + " " + copy.snippet).toLowerCase();
     if (!hay.includes(query)) return false;
   }
@@ -2297,7 +2364,7 @@ function greetName(name) {
 }
 function replyIdeas(m) {
   const who = greetName(m.name);
-  return m.revived ? ui().suggestRevived(who) : ui().suggestWaiting(who);
+  return isRevived(m) ? ui().suggestRevived(who) : ui().suggestWaiting(who);
 }
 function textParas(text) {
   return String(text).split(/\n+/).filter(Boolean).map((p) => "<p>" + esc(p) + "</p>").join("");
@@ -2655,27 +2722,31 @@ function beginLive() {
   tweenTo(targets(), 1100);
   later(() => arrive("stjepan"), 3000);
   later(() => arrive("elena"), 6200);
+  later(() => reviveGoran(), 9000);
   later(() => document.body.classList.remove("reveal"), 1500);
 }
 function select(id, animate) {
   selectedId = id;
+  unread.delete(id);
   document.querySelectorAll(".row").forEach((row) => {
     row.classList.toggle("selected", row.dataset.id === id);
+    if (row.dataset.id === id) row.classList.remove("unread");
   });
   const m = MAIL.find((item) => item.id === id);
   const u = ui();
-  const copy = m[lang];
-  const note = m.revived ? "" : '<div class="waiting-note">' + esc(u.waiting) + "</div>";
+  const copy = threadCopy(m);
+  const revived = isRevived(m);
+  const note = revived ? "" : '<div class="waiting-note">' + esc(u.waiting) + "</div>";
   const firm = '<article class="msg firm"><div class="msg-top">'
     + '<div class="avatar sm firm-av">PG</div>'
     + '<div><div class="msg-name">Pavletić gradnja<span class="role us">' + esc(u.roleUs) + "</span></div>"
-    + '<div class="msg-meta">' + esc(u.sentTo(m.name)) + " · " + esc(m.revived ? m.quoteWhen[lang] : m.fullWhen[lang]) + "</div></div></div>"
-    + '<div class="msg-body">' + paras(withoutSignoff(m.revived ? copy.quote : copy.body, "Pavletić gradnja")) + "</div></article>";
-  const client = m.revived
+    + '<div class="msg-meta">' + esc(u.sentTo(m.name)) + " · " + esc(revived ? mailQuoteWhen(m) : mailFullWhen(m)) + "</div></div></div>"
+    + '<div class="msg-body">' + paras(withoutSignoff(revived ? copy.quote : copy.body, "Pavletić gradnja")) + "</div></article>";
+  const client = revived
     ? '<article class="msg client"><div class="msg-top">'
       + '<div class="avatar sm" style="background:' + INK[m.id] + '">' + esc(initials(m.name)) + "</div>"
       + '<div><div class="msg-name">' + esc(m.name) + '<span class="role them">' + esc(u.roleThem) + "</span></div>"
-      + '<div class="msg-meta">' + esc(m.email) + " · " + esc(m.fullWhen[lang]) + "</div></div></div>"
+      + '<div class="msg-meta">' + esc(m.email) + " · " + esc(mailFullWhen(m)) + "</div></div></div>"
       + '<div class="msg-body">' + paras(withoutSignoff(copy.body, m.name)) + "</div></article>"
     : "";
   const sent = (sentById[m.id] || []).map((text) => sentCard(text, false)).join("");
@@ -2849,22 +2920,115 @@ function flash() {
     if (count) count.classList.remove("pop");
   }, 850);
 }
+function markArriving(row) {
+  document.querySelectorAll(".row.arriving").forEach((el) => el.classList.remove("arriving"));
+  if (!row || row.classList.contains("is-hidden")) return;
+  row.classList.remove("arriving");
+  void row.offsetWidth;
+  row.classList.add("arriving");
+  later(() => row.classList.remove("arriving"), 820);
+}
+function markUnread(id) {
+  if (!id || id === selectedId) return;
+  unread.add(id);
+  const row = document.querySelector('.row[data-id="' + id + '"]');
+  if (row) row.classList.add("unread");
+}
 function arrive(id) {
   if (arrived.has(id)) return;
   arrived.add(id);
+  markUnread(id);
   applySort();
   syncVisibility();
-  const row = document.querySelector('.row[data-id="' + id + '"]');
-  if (row && !row.classList.contains("is-hidden")) {
-    row.classList.remove("arriving");
-    void row.offsetWidth;
-    row.classList.add("arriving");
-  }
+  markArriving(document.querySelector('.row[data-id="' + id + '"]'));
   shown = targets();
   paintNumbers();
   document.querySelectorAll(".sub").forEach((el) => el.classList.add("on"));
   flash();
   playMailSound();
+}
+function paintRow(m) {
+  const row = document.querySelector('.row[data-id="' + m.id + '"]');
+  if (!row) return row;
+  const u = ui();
+  const copy = threadCopy(m);
+  const revived = isRevived(m);
+  const who = revived ? m.name : (lang === "hr" ? "Za: " + m.name : "To: " + m.name);
+  const whoEl = row.querySelector(".who");
+  const tagEl = row.querySelector(".tag");
+  const timeEl = row.querySelector(".time");
+  const subjEl = row.querySelector(".subj");
+  const snipEl = row.querySelector(".snip");
+  const snipLine = row.querySelector(".snip-line");
+  row.classList.toggle("wait", !revived);
+  row.classList.toggle("unread", unread.has(m.id));
+  row.dataset.revived = revived ? "1" : "0";
+  row.dataset.amount = String(m.amount || 0);
+  const idx = MAIL.findIndex((item) => item.id === m.id);
+  row.dataset.order = String(mailOrder(m, idx < 0 ? 0 : idx));
+  if (whoEl) whoEl.textContent = who;
+  if (tagEl) {
+    tagEl.className = "tag " + (revived ? "rev" : "wait");
+    tagEl.textContent = revived ? u.tagRev : u.tagWait;
+  }
+  if (timeEl) timeEl.textContent = mailWhen(m);
+  if (subjEl) subjEl.textContent = copy.subject;
+  if (snipEl) snipEl.textContent = copy.snippet;
+  if (snipLine) {
+    let amt = snipLine.querySelector(".amt");
+    if (revived && m.amount) {
+      if (!amt) {
+        amt = document.createElement("span");
+        amt.className = "amt";
+        snipLine.appendChild(amt);
+      }
+      amt.textContent = formatMoney(m.amount, lang);
+    } else if (amt) {
+      amt.remove();
+    }
+  }
+  return row;
+}
+function refreshOpenGoran() {
+  if (selectedId !== "goran") return;
+  const m = MAIL.find((item) => item.id === "goran");
+  if (!m || !session.goranReply) return;
+  const u = ui();
+  const copy = threadCopy(m);
+  const reader = document.getElementById("reader");
+  if (!reader) return;
+  const subject = reader.querySelector(".r-subject");
+  if (subject) subject.textContent = copy.subject;
+  const note = reader.querySelector(".waiting-note");
+  if (note) note.remove();
+  const thread = reader.querySelector(".thread");
+  if (thread && !thread.querySelector(".msg.client")) {
+    const firm = thread.querySelector(".msg.firm");
+    const client = '<article class="msg client"><div class="msg-top">'
+      + '<div class="avatar sm" style="background:' + INK[m.id] + '">' + esc(initials(m.name)) + "</div>"
+      + '<div><div class="msg-name">' + esc(m.name) + '<span class="role them">' + esc(u.roleThem) + "</span></div>"
+      + '<div class="msg-meta">' + esc(m.email) + " · " + esc(mailFullWhen(m)) + "</div></div></div>"
+      + '<div class="msg-body">' + paras(withoutSignoff(copy.body, m.name)) + "</div></article>";
+    if (firm) firm.insertAdjacentHTML("afterend", client);
+    else thread.insertAdjacentHTML("afterbegin", client);
+  }
+}
+function reviveGoran() {
+  if (frame !== "live" || session.goranReply) return;
+  const m = MAIL.find((item) => item.id === "goran");
+  if (!m || !arrived.has(m.id)) return;
+  session.goranReply = true;
+  markUnread(m.id);
+  const row = paintRow(m);
+  applySort();
+  syncVisibility();
+  markArriving(row);
+  shown = targets();
+  paintNumbers();
+  document.querySelectorAll(".sub").forEach((el) => el.classList.add("on"));
+  flash();
+  playMailSound();
+  refreshOpenGoran();
 }
 function pinChrome() {
   const cards = document.getElementById("cards-wrap");
@@ -2957,6 +3121,8 @@ function boot() {
   sort = "newest";
   query = "";
   started = false;
+  session = { goranReply: false };
+  unread = new Set();
   document.documentElement.lang = lang;
   document.body.classList.remove("reading");
   document.body.dataset.frame = frame;

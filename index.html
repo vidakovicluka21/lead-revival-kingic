@@ -441,14 +441,51 @@
     text-align: left;
   }
   .row:hover { background: var(--line-soft); }
-  .row.unread {
-    background: var(--green-wash);
-    box-shadow: inset 3px 0 0 var(--cyan);
+  .unread-dot {
+    display: none;
+    width: 7px;
+    height: 7px;
+    margin-right: 6px;
+    border-radius: 50%;
+    background: var(--cyan);
+    flex: none;
+    box-shadow: 0 0 0 2px rgba(111, 231, 223, 0.28);
   }
+  .row.unread .unread-dot { display: inline-block; vertical-align: middle; }
   .row.unread .who { font-weight: 750; }
-  .row.unread .subj { font-weight: 700; }
+  .row.unread .subj { font-weight: 700; color: var(--ink); }
   .row.unread .time { color: var(--teal-mid); font-weight: 650; }
-  .row.selected { background: var(--green-wash); box-shadow: inset 3px 0 0 var(--teal-mid); }
+  .row.selected {
+    background: var(--green-wash);
+    box-shadow: inset 3px 0 0 var(--teal-mid);
+  }
+  .row.unread.selected .unread-dot {
+    background: var(--teal-mid);
+    box-shadow: 0 0 0 2px rgba(35, 115, 124, 0.2);
+  }
+  .status.is-done {
+    background: var(--stone-bg);
+    color: var(--ink);
+  }
+  .status.is-done .dot {
+    animation: none;
+    background: var(--teal-mid);
+  }
+  .open-goran {
+    display: none;
+    width: 100%;
+    margin-top: 8px;
+    border: 1px solid rgba(35, 115, 124, 0.28);
+    background: var(--green-wash);
+    color: var(--green);
+    border-radius: 10px;
+    padding: 7px 10px;
+    text-align: left;
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+  .open-goran:not([hidden]) { display: block; }
+  .open-goran:hover { border-color: rgba(35, 115, 124, 0.45); }
   .row:focus { outline: none; }
   .row:focus-visible { outline: 2px solid var(--teal-mid); outline-offset: -2px; }
   .row.is-hidden { display: none; }
@@ -1074,16 +1111,21 @@
       background: var(--paper);
     }
     body:not([data-frame="gif"]) .brand-wrap {
-      flex: 1 1 0;
+      flex: 1 1 auto;
       min-width: 0;
-      overflow: hidden;
+      overflow: visible;
+    }
+    body:not([data-frame="gif"]) .brand .mark {
+      width: 24px;
+      height: 24px;
     }
     body:not([data-frame="gif"]) .brand .firm { display: none; }
     body:not([data-frame="gif"]) .word {
-      font-size: 15px;
+      font-size: 14px;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      overflow: visible;
+      text-overflow: clip;
+      letter-spacing: -0.04em;
     }
     body:not([data-frame="gif"]) .status,
     body:not([data-frame="gif"]) .today { display: none; }
@@ -1093,17 +1135,11 @@
       max-width: 100%;
       flex: none;
       height: 32px;
-      padding: 0 8px;
-      gap: 6px;
-      min-width: 0;
+      padding: 0 7px;
+      gap: 0;
+      min-width: 32px;
     }
-    body:not([data-frame="gif"]) .search-hint {
-      display: inline;
-      font-size: 12.5px;
-      font-weight: 650;
-      color: var(--muted);
-      white-space: nowrap;
-    }
+    body:not([data-frame="gif"]) .search-hint { display: none; }
     body:not([data-frame="gif"]) .search input {
       width: 0;
       min-width: 0;
@@ -1125,8 +1161,6 @@
       flex: 1 1 auto;
       min-width: 0;
     }
-    body:not([data-frame="gif"]) .search:focus-within .search-hint,
-    body:not([data-frame="gif"]) .search.is-open .search-hint { display: none; }
     body:not([data-frame="gif"]) .search:focus-within input,
     body:not([data-frame="gif"]) .search.is-open input {
       width: 100%;
@@ -1135,20 +1169,20 @@
     body:not([data-frame="gif"]) .right {
       margin-left: auto;
       flex: none;
-      gap: 6px;
+      gap: 4px;
       flex-wrap: nowrap;
     }
     body:not([data-frame="gif"]) .langs {
-      padding: 3px;
-      min-height: 36px;
-      min-width: 78px;
+      padding: 2px;
+      min-height: 32px;
+      min-width: 62px;
     }
     body:not([data-frame="gif"]) .langs .opt {
-      padding: 6px 10px;
-      font-size: 11.5px;
+      padding: 5px 6px;
+      font-size: 11px;
     }
     body:not([data-frame="gif"]) .langs.theme-toggle {
-      min-width: 72px;
+      min-width: 58px;
     }
     body:not([data-frame="gif"]) .cards-wrap {
       padding: 8px 10px;
@@ -1156,6 +1190,9 @@
       top: 0;
       z-index: 13;
       background: var(--canvas);
+    }
+    body:not([data-frame="gif"]).reading .cards-wrap {
+      display: none;
     }
     body:not([data-frame="gif"]) .stats-open {
       display: flex;
@@ -1272,12 +1309,22 @@
       border-radius: 14px;
       background: var(--paper);
     }
-    body:not([data-frame="gif"]) .row.unread {
-      background: var(--green-wash);
-      border-color: rgba(111, 231, 223, 0.55);
-    }
     body:not([data-frame="gif"]) .row.selected {
+      background: var(--green-wash);
       border-color: rgba(35, 115, 124, 0.28);
+    }
+    body:not([data-frame="gif"]) .row.unread.selected {
+      background: var(--green-wash);
+      border-color: rgba(35, 115, 124, 0.28);
+    }
+    body:not([data-frame="gif"]) .open-goran {
+      margin-top: 0;
+      margin-bottom: 8px;
+      padding: 9px 12px;
+      border-radius: 12px;
+    }
+    body:not([data-frame="gif"]).reading .open-goran {
+      display: none !important;
     }
     body:not([data-frame="gif"]) .list-menu.is-open {
       border: 1px solid var(--line);
@@ -1364,12 +1411,32 @@
       display: flex;
       flex: none;
       align-items: center;
+      justify-content: space-between;
+      gap: 10px;
       padding: 10px 14px;
       border-bottom: 1px solid var(--line);
       background: var(--paper);
       z-index: 2;
     }
     body:not([data-frame="gif"]) .back { display: inline-flex; margin: 0; }
+    body:not([data-frame="gif"]) .reply-jump {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+      margin: 0;
+      border: 0;
+      border-radius: 999px;
+      padding: 8px 14px;
+      background: var(--green);
+      color: #fff;
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    html[data-theme="dark"] body:not([data-frame="gif"]) .reply-jump {
+      color: #01293a;
+    }
     body:not([data-frame="gif"]) .reader-scroll { padding: 12px 14px 8px; }
     body:not([data-frame="gif"]) .r-subject { font-size: 18px; margin: 0 0 12px; }
     body:not([data-frame="gif"]) .composer {
@@ -1448,6 +1515,8 @@ const UI = {
     mailbox: "Mailbox",
     note: "Replies land here on their own.",
     status: "Working in the background",
+    statusDone: "Demo complete",
+    openGoran: "Open Goran’s reply",
     today: "Tue 1 Dec",
     search: "Search this inbox",
     searchShort: "Search",
@@ -1488,6 +1557,7 @@ const UI = {
     replied: (n) => n + " of " + SENT + " replied",
     jobs: (n) => "From customer replies",
     replyTo: (name) => "Reply to " + name,
+    replyAction: "Reply",
     suggestLabel: "Suggested replies",
     placeholder: "Write to the client…",
     writeOwn: "Write a reply",
@@ -1495,10 +1565,62 @@ const UI = {
     sentWhen: "Just now",
     fromUs: "Pavletić gradnja · upiti@pavletic-gradnja.hr",
     suggestRevived: (who) => [
-      { label: "Confirm the date", text: "Hi " + who + ",\n\nThat date works for us. I'll send the contract today, and the crew will confirm the morning before they arrive.\n\nPavletić gradnja" },
-      { label: "Send the contract", text: "Hi " + who + ",\n\nGood to have you back. The price we already agreed still stands. The contract goes out today.\n\nPavletić gradnja" },
-      { label: "Call tomorrow", text: "Hi " + who + ",\n\nThanks for writing back. I'll call tomorrow morning so we can lock the start date.\n\nPavletić gradnja" }
+      { label: "Ask which week", text: "Hi " + who + ",\n\nThanks for writing back. Which week suits you best so we can look at the calendar?\n\nPavletić gradnja" },
+      { label: "Call to clarify", text: "Hi " + who + ",\n\nGood to hear from you. I'll call tomorrow morning to clarify timing — no need to decide everything in email.\n\nPavletić gradnja" },
+      { label: "Short thanks", text: "Hi " + who + ",\n\nThanks for the reply. I'll come back to you shortly with the next step.\n\nPavletić gradnja" }
     ],
+    suggestGoranReply: (who) => [
+      { label: "Ask for a rough week", text: "Hi " + who + ",\n\nThanks for writing — glad you want to continue. Which week roughly works on your side?\n\nPavletić gradnja" },
+      { label: "Check availability", text: "Hi " + who + ",\n\nGot your message. Tell me which week suits you and I'll check what we can do.\n\nPavletić gradnja" },
+      { label: "Call about timing", text: "Hi " + who + ",\n\nThanks. I'll call tomorrow to hear which week works for you.\n\nPavletić gradnja" }
+    ],
+    suggestKatarina: (who) => [
+      { label: "Check before Christmas", text: "Hi " + who + ",\n\nNoted on the sliding gate instead of a swing. I'm checking whether we can still fit this before Christmas and will get back to you.\n\nPavletić gradnja" },
+      { label: "Confirm sliding gate", text: "Hi " + who + ",\n\nUnderstood — sliding gate, not swing. Can I stop by for a quick re-measure, then I'll confirm whether December is still realistic?\n\nPavletić gradnja" },
+      { label: "Call about December", text: "Hi " + who + ",\n\nThanks. I'll call about the sliding gate and whether a pre-Christmas slot is still possible.\n\nPavletić gradnja" }
+    ],
+    suggestThread: {
+      elena: (who) => [
+        { label: "Confirm March", text: "Hi " + who + ",\n\nMarch works on our side too. We'll keep that oak for the ground floor and the five doors — €7,800 as quoted.\n\nPavletić gradnja" },
+        { label: "Price still stands", text: "Hi " + who + ",\n\nGood news on the loan. The €7,800 quote still stands; I'll hold the timber for March.\n\nPavletić gradnja" },
+        { label: "Call about March", text: "Hi " + who + ",\n\nThanks for writing. I'll call tomorrow so we can lock the March start.\n\nPavletić gradnja" }
+      ],
+      stjepan: (who) => [
+        { label: "Confirm 12 January", text: "Hi " + who + ",\n\nYes — we can start the week of 12 January. Floor, lighting and counter at €12,400 as quoted.\n\nPavletić gradnja" },
+        { label: "Price still stands", text: "Hi " + who + ",\n\nGlad the lease is signed. The €12,400 still stands. Confirming the week of 12 January on our side.\n\nPavletić gradnja" },
+        { label: "Call about January", text: "Hi " + who + ",\n\nThanks. I'll call tomorrow morning to confirm the 12 January start.\n\nPavletić gradnja" }
+      ],
+      dario: (who) => [
+        { label: "Confirm Tuesday", text: "Hi " + who + ",\n\nTuesday works — we'll come for the electrical and plumbing rough-in. Gate code noted; €16,800 as agreed.\n\nPavletić gradnja" },
+        { label: "Price still stands", text: "Hi " + who + ",\n\nGood that the roof is on. The €16,800 still stands. See you Tuesday.\n\nPavletić gradnja" },
+        { label: "Call before Tuesday", text: "Hi " + who + ",\n\nThanks. I'll call Monday to confirm Tuesday morning.\n\nPavletić gradnja" }
+      ],
+      ivana: (who) => [
+        { label: "Book mid-January", text: "Hi " + who + ",\n\nWe'll book both bathrooms for January, ideally the week of the 13th — €9,800 as in May. Neighbour in 2B noted for the key.\n\nPavletić gradnja" },
+        { label: "Price still stands", text: "Hi " + who + ",\n\nGlad the tenants are out. The €9,800 quote still stands; holding the week of 13 January.\n\nPavletić gradnja" },
+        { label: "Call about January", text: "Hi " + who + ",\n\nThanks. I'll call to lock the January week.\n\nPavletić gradnja" }
+      ],
+      filip: (who) => [
+        { label: "Propose a week", text: "Hi " + who + ",\n\nCongratulations on the purchase. After 15 December we can get in — shall I hold the first free week in January at €10,200?\n\nPavletić gradnja" },
+        { label: "Price still stands", text: "Hi " + who + ",\n\nThe June quote of €10,200 still stands. Tell me which week after handover suits you.\n\nPavletić gradnja" },
+        { label: "Call about timing", text: "Hi " + who + ",\n\nThanks. I'll call to agree when the crew can enter after 15 December.\n\nPavletić gradnja" }
+      ],
+      marina: (who) => [
+        { label: "Send the contract", text: "Hi " + who + ",\n\nGlad the meeting accepted. The contract for €14,800 goes out today — scaffolding from 12 January as discussed.\n\nPavletić gradnja" },
+        { label: "Confirm 12 January", text: "Hi " + who + ",\n\nConfirming scaffolding from 12 January on Selska 82 at €14,800. Contract follows today.\n\nPavletić gradnja" },
+        { label: "Call about contract", text: "Hi " + who + ",\n\nThanks. I'll call once the contract is with you.\n\nPavletić gradnja" }
+      ],
+      petar: (who) => [
+        { label: "Confirm Monday measure", text: "Hi " + who + ",\n\nMonday morning works for a re-measure. If it's still €10,800 with the old covering off, we'll take the job.\n\nPavletić gradnja" },
+        { label: "Price still stands", text: "Hi " + who + ",\n\nThe €10,800 with strip-out still stands. See you Monday morning.\n\nPavletić gradnja" },
+        { label: "Call before Monday", text: "Hi " + who + ",\n\nThanks. I'll call Sunday to confirm Monday's time.\n\nPavletić gradnja" }
+      ],
+      ana: (who) => [
+        { label: "Keep March", text: "Hi " + who + ",\n\nMarch is held for foundations, walls and slab — €39,200 as agreed. Happy to stake out in February.\n\nPavletić gradnja" },
+        { label: "Price still stands", text: "Hi " + who + ",\n\nGlad the permit is in. The €39,200 still stands; March stays on our calendar.\n\nPavletić gradnja" },
+        { label: "Call about March", text: "Hi " + who + ",\n\nThanks. I'll call to confirm the March slot and February stake-out.\n\nPavletić gradnja" }
+      ]
+    },
     suggestWaiting: (who) => [
       { label: "A short nudge", text: "Hi " + who + ",\n\nJust checking whether this is still on your list. If the timing has moved, tell me which month suits and I'll hold a crew.\n\nPavletić gradnja" },
       { label: "Offer a visit", text: "Hi " + who + ",\n\nWe can stop by next week and measure again, at no charge. Tell me which day is free.\n\nPavletić gradnja" },
@@ -1512,6 +1634,8 @@ const UI = {
     mailbox: "Pošta",
     note: "Odgovori stižu ovdje sami.",
     status: "Radi u pozadini",
+    statusDone: "Demo završen",
+    openGoran: "Otvori Goranov odgovor",
     today: "uto, 1. pro.",
     search: "Pretraži sandučić",
     searchShort: "Traži",
@@ -1552,6 +1676,7 @@ const UI = {
     replied: (n) => "Javilo se " + n + " od " + SENT,
     jobs: (n) => "Iz odgovora klijenata",
     replyTo: (name) => "Odgovor za " + name,
+    replyAction: "Odgovori",
     suggestLabel: "Predloženi odgovori",
     placeholder: "Napišite klijentu…",
     writeOwn: "Napišite odgovor",
@@ -1559,10 +1684,62 @@ const UI = {
     sentWhen: "Upravo sad",
     fromUs: "Pavletić gradnja · upiti@pavletic-gradnja.hr",
     suggestRevived: (who) => [
-      { label: "Potvrdi termin", text: "Bok " + who + ",\n\nTaj termin nam odgovara. Ugovor šaljem danas, a ekipa će se javiti ujutro prije dolaska.\n\nPavletić gradnja" },
-      { label: "Pošalji ugovor", text: "Bok " + who + ",\n\nDrago nam je da se vraćate. Cijena koju smo već dogovorili i dalje vrijedi. Ugovor ide danas.\n\nPavletić gradnja" },
-      { label: "Zovem sutra", text: "Bok " + who + ",\n\nHvala na javi. Sutra ujutro zovem da zaključamo datum početka.\n\nPavletić gradnja" }
+      { label: "Pitaj za tjedan", text: "Bok " + who + ",\n\nHvala na javi. Koji vam tjedan najbolje paše da pogledamo kalendar?\n\nPavletić gradnja" },
+      { label: "Zovem da pojasnimo", text: "Bok " + who + ",\n\nDrago nam je što ste se javili. Sutra ujutro zovem da pojasnimo termin — ne mora sve u mailu.\n\nPavletić gradnja" },
+      { label: "Kratka zahvala", text: "Bok " + who + ",\n\nHvala na odgovoru. Javljam se uskoro sa sljedećim korakom.\n\nPavletić gradnja" }
     ],
+    suggestGoranReply: (who) => [
+      { label: "Pitaj za okvirni termin", text: "Bok " + who + ",\n\nHvala na javi — drago nam je da ste spremni nastaviti. Koji tjedan vam otprilike paše?\n\nPavletić gradnja" },
+      { label: "Provjeri dostupnost", text: "Bok " + who + ",\n\nPrimili smo poruku. Javite koji vam tjedan odgovara pa gledamo što možemo složiti.\n\nPavletić gradnja" },
+      { label: "Zovem zbog tjedna", text: "Bok " + who + ",\n\nHvala. Sutra zovem da čujem koji vam tjedan paše.\n\nPavletić gradnja" }
+    ],
+    suggestKatarina: (who) => [
+      { label: "Provjeri rok prije Božića", text: "Bok " + who + ",\n\nKlizna vrata bilježimo umjesto krilnih. Provjeravam još stignemo li prije Božića i javljam se.\n\nPavletić gradnja" },
+      { label: "Potvrdi zahtjev za klizna vrata", text: "Bok " + who + ",\n\nU redu — klizna vrata, ne krilna. Mogu li svratiti na kratku doradu mjere, pa potvrđujem je li prosinac još realan?\n\nPavletić gradnja" },
+      { label: "Zovem za prosinac", text: "Bok " + who + ",\n\nHvala. Zovem zbog kliznih vrata i je li termin prije Božića još moguć.\n\nPavletić gradnja" }
+    ],
+    suggestThread: {
+      elena: (who) => [
+        { label: "Potvrdi ožujak", text: "Bok " + who + ",\n\nOžujak nam paše. Držimo hrast za prizemlje i petero vrata — 7.800 € po ponudi.\n\nPavletić gradnja" },
+        { label: "Cijena stoji", text: "Bok " + who + ",\n\nDrago nam je za kredit. Ponuda od 7.800 € stoji; drvo držimo za ožujak.\n\nPavletić gradnja" },
+        { label: "Zovem za ožujak", text: "Bok " + who + ",\n\nHvala na javi. Sutra zovem da zaključamo početak u ožujku.\n\nPavletić gradnja" }
+      ],
+      stjepan: (who) => [
+        { label: "Potvrdi 12. siječnja", text: "Bok " + who + ",\n\nMožemo od 12. siječnja. Pod, rasvjeta i pult po 12.400 €.\n\nPavletić gradnja" },
+        { label: "Cijena stoji", text: "Bok " + who + ",\n\nDrago nam je što je najam potpisan. Onih 12.400 € stoji. Potvrđujem tjedan od 12. siječnja.\n\nPavletić gradnja" },
+        { label: "Zovem za siječanj", text: "Bok " + who + ",\n\nHvala. Sutra ujutro zovem da potvrdimo početak 12. siječnja.\n\nPavletić gradnja" }
+      ],
+      dario: (who) => [
+        { label: "Potvrdi utorak", text: "Bok " + who + ",\n\nUtorak nam paše — dolazimo na grubu struju i vodu. Šifra zabilježena; 16.800 € kako smo rekli.\n\nPavletić gradnja" },
+        { label: "Cijena stoji", text: "Bok " + who + ",\n\nSuper što je krov zatvoren. Onih 16.800 € stoji. Vidimo se u utorak.\n\nPavletić gradnja" },
+        { label: "Zovem prije utorka", text: "Bok " + who + ",\n\nHvala. U ponedjeljak zovem da potvrdimo jutro u utorak.\n\nPavletić gradnja" }
+      ],
+      ivana: (who) => [
+        { label: "Upiši sredinu siječnja", text: "Bok " + who + ",\n\nUpišujem obje kupaonice u siječanj, idealno tjedan od 13. — 9.800 € kao u svibnju. Susjeda u 2B zabilježena za ključ.\n\nPavletić gradnja" },
+        { label: "Cijena stoji", text: "Bok " + who + ",\n\nDrago nam je što su stanari izašli. Ponuda od 9.800 € stoji; držim tjedan od 13. siječnja.\n\nPavletić gradnja" },
+        { label: "Zovem za siječanj", text: "Bok " + who + ",\n\nHvala. Zovem da zaključamo tjedan u siječnju.\n\nPavletić gradnja" }
+      ],
+      filip: (who) => [
+        { label: "Predloži tjedan", text: "Bok " + who + ",\n\nČestitamo na kupnji. Nakon 15. prosinca možemo ući — da držim prvi slobodan tjedan u siječnju po 10.200 €?\n\nPavletić gradnja" },
+        { label: "Cijena stoji", text: "Bok " + who + ",\n\nLipanjska ponuda od 10.200 € stoji. Javite koji tjedan nakon predaje vam paše.\n\nPavletić gradnja" },
+        { label: "Zovem zbog termina", text: "Bok " + who + ",\n\nHvala. Zovem da dogovorimo kad ekipa može ući nakon 15. prosinca.\n\nPavletić gradnja" }
+      ],
+      marina: (who) => [
+        { label: "Pošalji ugovor", text: "Bok " + who + ",\n\nDrago nam je što je zbor prihvatio. Ugovor na 14.800 € ide danas — skela od 12. siječnja kako smo pričali.\n\nPavletić gradnja" },
+        { label: "Potvrdi 12. siječnja", text: "Bok " + who + ",\n\nPotvrđujem skelu od 12. siječnja u Selskoj 82 po 14.800 €. Ugovor šaljem danas.\n\nPavletić gradnja" },
+        { label: "Zovem zbog ugovora", text: "Bok " + who + ",\n\nHvala. Zovem kad ugovor bude kod vas.\n\nPavletić gradnja" }
+      ],
+      petar: (who) => [
+        { label: "Potvrdi ponedjeljak", text: "Bok " + who + ",\n\nPonedjeljak ujutro nam paše za izmjeru. Ako ostaje 10.800 € sa skidanjem starog, uzimamo posao.\n\nPavletić gradnja" },
+        { label: "Cijena stoji", text: "Bok " + who + ",\n\nOnih 10.800 € sa skidanjem stoji. Vidimo se u ponedjeljak ujutro.\n\nPavletić gradnja" },
+        { label: "Zovem prije ponedjeljka", text: "Bok " + who + ",\n\nHvala. U nedjelju zovem da potvrdimo sat u ponedjeljak.\n\nPavletić gradnja" }
+      ],
+      ana: (who) => [
+        { label: "Čuvaj ožujak", text: "Bok " + who + ",\n\nOžujak držimo za temelje, zidove i ploču — 39.200 € kako smo dogovorili. U veljači se rado nađemo na razmjeri.\n\nPavletić gradnja" },
+        { label: "Cijena stoji", text: "Bok " + who + ",\n\nDrago nam je za dozvolu. Onih 39.200 € stoji; ožujak ostaje u kalendaru.\n\nPavletić gradnja" },
+        { label: "Zovem za ožujak", text: "Bok " + who + ",\n\nHvala. Zovem da potvrdimo ožujak i razmjeru u veljači.\n\nPavletić gradnja" }
+      ]
+    },
     suggestWaiting: (who) => [
       { label: "Kratki podsjetnik", text: "Bok " + who + ",\n\nJavljam se još jednom, da vidim je li ovo još na listi. Ako se termin pomaknuo, napišite koji mjesec vam paše pa čuvam ekipu.\n\nPavletić gradnja" },
       { label: "Ponudi dolazak", text: "Bok " + who + ",\n\nMožemo svratiti idući tjedan i ponovo izmjeriti, bez naknade. Javite koji dan vam je slobodan.\n\nPavletić gradnja" },
@@ -2099,7 +2276,7 @@ let audioCtx = null;
 let netRaf = 0;
 let netNodes = [];
 let netMouse = { x: 0.5, y: 0.5, on: false };
-let session = { goranReply: false };
+let session = { goranReply: false, demoDone: false };
 
 function ui() { return UI[lang]; }
 function isRevived(m) {
@@ -2221,20 +2398,23 @@ function render() {
       : '<span class="tag wait">' + esc(u.tagWait) + "</span>";
     const amt = revived && m.amount ? '<span class="amt">' + esc(formatMoney(m.amount, lang)) + "</span>" : "";
     const hidden = arrived.has(m.id) ? "" : " is-hidden";
-    const unreadCls = unread.has(m.id) ? " unread" : "";
+    const isUnread = unread.has(m.id);
+    const unreadCls = isUnread ? " unread" : "";
     return '<button class="row' + (revived ? "" : " wait") + unreadCls + hidden + '" type="button" data-id="' + m.id + '" data-revived="' + (revived ? "1" : "0") + '" data-amount="' + (m.amount || 0) + '" data-order="' + mailOrder(m, i) + '" data-name="' + esc(m.name) + '">'
       + '<span class="avatar" style="background:' + INK[m.id] + '">' + esc(initials(m.name)) + "</span>"
-      + '<span class="row-top"><span class="who">' + who + "</span>" + tag + '<span class="time">' + esc(mailWhen(m)) + "</span></span>"
+      + '<span class="row-top"><span class="who"><i class="unread-dot" aria-hidden="true"></i>' + who + "</span>" + tag + '<span class="time">' + esc(mailWhen(m)) + "</span></span>"
       + '<span class="subj">' + esc(copy.subject) + "</span>"
       + '<span class="snip-line"><span class="snip">' + esc(copy.snippet) + "</span>" + amt + "</span>"
       + "</button>";
   }).join("");
+  const statusText = session.demoDone ? u.statusDone : u.status;
+  const showOpenGoran = frame === "live" && session.demoDone && selectedId !== "goran";
 
   document.getElementById("app").innerHTML =
     '<header class="top">'
     + '<div class="brand-wrap"><div class="brand">' + markSvg()
     + '<div><div class="word">Lead <span class="rev">Revival</span></div><div class="firm">Pavletić gradnja</div></div></div>'
-    + '<div class="status"><i class="dot"></i>' + esc(u.status) + "</div></div>"
+    + '<div class="status' + (session.demoDone ? " is-done" : "") + '" id="app-status" aria-live="polite"><i class="dot"></i><span id="status-label">' + esc(statusText) + "</span></div></div>"
     + '<label class="search" id="search-wrap"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="#4e6570" stroke-width="1.4"/><path d="M10.5 10.5 13 13" stroke="#4e6570" stroke-width="1.4" stroke-linecap="round"/></svg>'
     + '<span class="search-hint">' + esc(u.searchShort) + "</span>"
     + '<input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="' + esc(u.searchShort) + '" aria-label="' + esc(u.search) + '"></label>'
@@ -2258,6 +2438,7 @@ function render() {
     + '<button type="button" class="menu-open" id="filter-open" aria-expanded="false" aria-controls="filter-menu" aria-label="' + esc(u.filterLabel) + '">' + filterIcon() + "</button>"
     + '<button type="button" class="menu-open" id="sort-open" aria-expanded="false" aria-controls="sort-menu" aria-label="' + esc(u.sortLabel) + '">' + sortIcon() + "</button>"
     + "</div></div>"
+    + '<button type="button" class="open-goran" id="open-goran"' + (showOpenGoran ? "" : " hidden") + ">" + esc(u.openGoran) + "</button>"
     + '<div class="list-menu" id="filter-menu">'
     + '<p class="menu-label">' + esc(u.filterLabel) + "</p>"
     + '<div class="filters">'
@@ -2364,7 +2545,12 @@ function greetName(name) {
 }
 function replyIdeas(m) {
   const who = greetName(m.name);
-  return isRevived(m) ? ui().suggestRevived(who) : ui().suggestWaiting(who);
+  const u = ui();
+  if (!isRevived(m)) return u.suggestWaiting(who);
+  if (m.id === "goran") return u.suggestGoranReply(who);
+  if (m.id === "katarina") return u.suggestKatarina(who);
+  if (u.suggestThread[m.id]) return u.suggestThread[m.id](who);
+  return u.suggestRevived(who);
 }
 function textParas(text) {
   return String(text).split(/\n+/).filter(Boolean).map((p) => "<p>" + esc(p) + "</p>").join("");
@@ -2400,6 +2586,25 @@ function openComposer() {
   if (form) form.classList.add("is-open");
   const box = document.getElementById("reply-box");
   if (box) box.focus();
+}
+function jumpToReply() {
+  openComposer();
+  const form = document.getElementById("composer");
+  const box = document.getElementById("reply-box");
+  if (form) {
+    form.scrollIntoView({
+      block: "nearest",
+      behavior: reduceMotion() ? "auto" : "smooth"
+    });
+  }
+  later(() => {
+    if (!box) return;
+    box.focus({ preventScroll: true });
+    try {
+      const n = box.value.length;
+      box.setSelectionRange(n, n);
+    } catch (e) {}
+  }, reduceMotion() ? 0 : 220);
 }
 function applySuggest(button) {
   const m = MAIL.find((item) => item.id === selectedId);
@@ -2732,6 +2937,7 @@ function select(id, animate) {
     row.classList.toggle("selected", row.dataset.id === id);
     if (row.dataset.id === id) row.classList.remove("unread");
   });
+  syncDemoChrome();
   const m = MAIL.find((item) => item.id === id);
   const u = ui();
   const copy = threadCopy(m);
@@ -2752,7 +2958,10 @@ function select(id, animate) {
   const sent = (sentById[m.id] || []).map((text) => sentCard(text, false)).join("");
   const reader = document.getElementById("reader");
   reader.innerHTML =
-    '<div class="reader-bar"><button type="button" class="back">‹ ' + esc(u.inbox) + "</button></div>"
+    '<div class="reader-bar">'
+    + '<button type="button" class="back">‹ ' + esc(u.inbox) + "</button>"
+    + '<button type="button" class="reply-jump" id="reply-jump">' + esc(u.replyAction) + "</button>"
+    + "</div>"
     + '<div class="reader-scroll">'
     + '<h2 class="r-subject">' + esc(copy.subject) + "</h2>"
     + '<div class="thread">' + firm + client + sent + "</div>"
@@ -2761,6 +2970,7 @@ function select(id, animate) {
     + composerHtml(m);
   if (animate !== false) closePanels();
   if (phoneLayout() && animate !== false) document.body.classList.add("reading");
+  if (phoneLayout()) pinChrome();
   if (animate !== false && started && frame === "live") {
     reader.classList.remove("is-opening");
     void reader.offsetWidth;
@@ -2804,6 +3014,7 @@ function setSort(next) {
 function setFilter(next) {
   filter = next;
   document.body.classList.remove("reading");
+  pinChrome();
   const u = ui();
   document.querySelectorAll("[data-filter]").forEach((n) => n.classList.toggle("on", n.dataset.filter === filter));
   const title = document.getElementById("list-title");
@@ -2934,6 +3145,31 @@ function markUnread(id) {
   const row = document.querySelector('.row[data-id="' + id + '"]');
   if (row) row.classList.add("unread");
 }
+function syncDemoChrome() {
+  const status = document.getElementById("app-status");
+  const label = document.getElementById("status-label");
+  const u = ui();
+  if (label) label.textContent = session.demoDone ? u.statusDone : u.status;
+  if (status) status.classList.toggle("is-done", !!session.demoDone);
+  const btn = document.getElementById("open-goran");
+  if (btn) {
+    const show = frame === "live" && session.demoDone && selectedId !== "goran";
+    btn.hidden = !show;
+    btn.textContent = u.openGoran;
+  }
+}
+function openGoranReply() {
+  if (!(frame === "live" && session.demoDone)) return;
+  query = "";
+  const box = document.getElementById("q");
+  const wrap = document.getElementById("search-wrap");
+  if (box) box.value = "";
+  if (wrap) wrap.classList.remove("is-open");
+  if (filter === "waiting") setFilter("all");
+  else syncVisibility();
+  select("goran");
+  syncDemoChrome();
+}
 function arrive(id) {
   if (arrived.has(id)) return;
   arrived.add(id);
@@ -2966,7 +3202,15 @@ function paintRow(m) {
   row.dataset.amount = String(m.amount || 0);
   const idx = MAIL.findIndex((item) => item.id === m.id);
   row.dataset.order = String(mailOrder(m, idx < 0 ? 0 : idx));
-  if (whoEl) whoEl.textContent = who;
+  if (whoEl) {
+    let dot = whoEl.querySelector(".unread-dot");
+    if (!dot) {
+      dot = document.createElement("i");
+      dot.className = "unread-dot";
+      dot.setAttribute("aria-hidden", "true");
+    }
+    whoEl.replaceChildren(dot, document.createTextNode(who));
+  }
   if (tagEl) {
     tagEl.className = "tag " + (revived ? "rev" : "wait");
     tagEl.textContent = revived ? u.tagRev : u.tagWait;
@@ -3018,6 +3262,7 @@ function reviveGoran() {
   const m = MAIL.find((item) => item.id === "goran");
   if (!m || !arrived.has(m.id)) return;
   session.goranReply = true;
+  session.demoDone = true;
   markUnread(m.id);
   const row = paintRow(m);
   applySort();
@@ -3029,6 +3274,7 @@ function reviveGoran() {
   flash();
   playMailSound();
   refreshOpenGoran();
+  syncDemoChrome();
 }
 function pinChrome() {
   const cards = document.getElementById("cards-wrap");
@@ -3040,8 +3286,12 @@ function pinChrome() {
   }
   const top = document.querySelector(".top");
   const h = top ? top.offsetHeight : 0;
-  if (cards) cards.style.top = h + "px";
-  if (head) head.style.top = (h + (cards ? cards.offsetHeight : 0)) + "px";
+  const reading = document.body.classList.contains("reading");
+  if (cards) cards.style.top = reading ? "" : h + "px";
+  if (head) {
+    const cardsH = (!reading && cards) ? cards.offsetHeight : 0;
+    head.style.top = (h + cardsH) + "px";
+  }
 }
 function pinWhile(ms) {
   const start = performance.now();
@@ -3095,6 +3345,7 @@ function switchLang(next) {
       box.value = query;
       if (wrap) wrap.classList.add("is-open");
     }
+    syncDemoChrome();
     syncLangControls();
     syncThemeControls();
     syncToTop();
@@ -3121,7 +3372,7 @@ function boot() {
   sort = "newest";
   query = "";
   started = false;
-  session = { goranReply: false };
+  session = { goranReply: false, demoDone: false };
   unread = new Set();
   document.documentElement.lang = lang;
   document.body.classList.remove("reading");
@@ -3185,6 +3436,16 @@ function bind() {
     }
     if (e.target.closest(".back")) {
       document.body.classList.remove("reading");
+      pinChrome();
+      syncToTop();
+      return;
+    }
+    if (e.target.closest("#reply-jump")) {
+      jumpToReply();
+      return;
+    }
+    if (e.target.closest("#open-goran")) {
+      openGoranReply();
       return;
     }
     if (e.target.closest("#compose-open")) {

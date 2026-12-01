@@ -58,6 +58,7 @@
   html, body {
     margin: 0;
     height: 100%;
+    height: 100dvh;
     background: var(--canvas);
     color: var(--ink);
     font-family: var(--sans);
@@ -65,14 +66,16 @@
     line-height: 1.4;
   }
   body { overflow: hidden; }
-  button, input { font: inherit; color: inherit; }
+  button, input, textarea { font: inherit; color: inherit; }
   button { cursor: pointer; }
   ::selection { background: rgba(111, 231, 223, 0.55); }
   #app {
     height: 100%;
+    height: 100dvh;
     display: flex;
     flex-direction: column;
     min-height: 0;
+    overflow: hidden;
   }
   .top {
     height: 56px;
@@ -165,6 +168,15 @@
     color: var(--ink);
     box-shadow: 0 1px 2px rgba(1, 41, 58, 0.08);
   }
+  [data-set-theme] {
+    width: 30px;
+    height: 26px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+  }
+  [data-set-theme] .theme-lbl { display: none; }
+  [data-set-theme] .theme-ico { display: block; }
   body[data-frame="still"] .langs,
   body[data-frame="gif"] .langs { display: none; }
   .cards-wrap { padding: 12px 20px 8px; flex: none; overflow: visible; }
@@ -290,7 +302,15 @@
   .list-head { padding: 10px 16px 8px; border-bottom: 1px solid var(--line); flex: none; }
   .list-title { font-size: 14px; font-weight: 700; }
   .list-sub { margin-top: 2px; font-size: 12px; color: var(--faint); }
-  .list-scroll { flex: 1; overflow: auto; min-height: 0; }
+  .list-scroll {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+  }
   .list-scroll::-webkit-scrollbar { width: 12px; }
   .list-scroll::-webkit-scrollbar-thumb {
     background: rgba(0, 53, 71, 0.16);
@@ -413,9 +433,13 @@
     background: var(--paper);
   }
   .reader-scroll {
-    flex: 1;
+    flex: 1 1 0;
     min-height: 0;
-    overflow: auto;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
     padding: 22px 32px 16px;
   }
   .reader-scroll::-webkit-scrollbar { width: 12px; }
@@ -481,6 +505,8 @@
     background: var(--paper);
   }
   .composer-label { font-size: 12.5px; font-weight: 700; margin-bottom: 8px; }
+  .compose-open { display: none; }
+  .reader-bar { display: none; }
   .suggests { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
   .suggest {
     border: 1px solid var(--line);
@@ -505,6 +531,8 @@
     border-radius: 10px;
     padding: 10px 12px;
     background: var(--canvas);
+    font-family: var(--sans);
+    font-size: 14px;
     line-height: 1.5;
   }
   .composer textarea:focus {
@@ -607,12 +635,13 @@
     inset: 0;
     width: 100%;
     height: 100%;
+    display: block;
   }
   .splash-spot {
     position: absolute;
     inset: 0;
     background: radial-gradient(
-      380px circle at calc(50% + var(--mx, 0) * 42vw) calc(48% + var(--my, 0) * 36vh),
+      28vmin circle at calc(50% + var(--mx, 0) * 40%) calc(48% + var(--my, 0) * 36%),
       rgba(111, 231, 223, 0.14) 0%,
       rgba(111, 231, 223, 0.04) 38%,
       transparent 64%
@@ -813,20 +842,43 @@
     font-weight: 700;
   }
   @media (max-width: 860px) {
+    body:not([data-frame="gif"]) #app {
+      overflow-x: hidden;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    body:not([data-frame="gif"]).reading #app { overflow: hidden; }
     body:not([data-frame="gif"]) .top {
       height: auto;
       display: flex;
       flex-wrap: wrap;
-      gap: 8px 10px;
-      padding: 10px 12px 8px;
+      align-items: center;
+      gap: 6px 8px;
+      padding: 8px 10px;
+      position: sticky;
+      top: 0;
+      z-index: 14;
+      background: var(--paper);
     }
-    body:not([data-frame="gif"]) .brand-wrap { flex: 1 1 auto; }
+    body:not([data-frame="gif"]) .brand-wrap { flex: 1 1 0; min-width: 0; }
+    body:not([data-frame="gif"]) .brand .firm { display: none; }
+    body:not([data-frame="gif"]) .word { font-size: 15px; }
     body:not([data-frame="gif"]) .status,
     body:not([data-frame="gif"]) .today { display: none; }
-    body:not([data-frame="gif"]) .search { order: 3; width: 100%; flex: 1 1 100%; }
-    body:not([data-frame="gif"]) .search input,
-    body:not([data-frame="gif"]) .composer textarea { font-size: 16px; }
-    body:not([data-frame="gif"]) .right { margin-left: auto; }
+    body:not([data-frame="gif"]) .search { order: 3; width: 100%; flex: 1 1 100%; height: 34px; }
+    body:not([data-frame="gif"]) .search input { font-size: 16px; }
+    body:not([data-frame="gif"]) .right {
+      margin-left: auto;
+      flex: none;
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
+    body:not([data-frame="gif"]) .langs { padding: 2px; }
+    body:not([data-frame="gif"]) .langs button { padding: 4px 7px; font-size: 11.5px; }
+    body:not([data-frame="gif"]) [data-set-theme] {
+      width: 30px;
+      height: 26px;
+    }
     body:not([data-frame="gif"]) .cards-wrap { padding: 8px 12px 6px; }
     body:not([data-frame="gif"]) .cards { gap: 8px; }
     body:not([data-frame="gif"]) .card { padding: 8px 8px 7px; }
@@ -842,6 +894,9 @@
       margin: 0 8px 8px;
       flex-direction: column;
       position: relative;
+      flex: none;
+      min-height: 0;
+      overflow: visible;
     }
     body:not([data-frame="gif"]) .sidebar {
       width: auto;
@@ -853,6 +908,11 @@
       border-right: 0;
       border-bottom: 1px solid var(--line);
       overflow-x: auto;
+      overflow-y: hidden;
+      position: sticky;
+      top: 0;
+      z-index: 13;
+      background: var(--sidebar);
     }
     body:not([data-frame="gif"]) .nav {
       width: auto;
@@ -861,20 +921,59 @@
       padding: 7px 10px;
     }
     body:not([data-frame="gif"]) .side-foot { display: none; }
-    body:not([data-frame="gif"]) .list { width: auto; flex: 1; border-right: 0; }
+    body:not([data-frame="gif"]) .list {
+      width: auto;
+      flex: none;
+      min-height: 0;
+      border-right: 0;
+    }
+    body:not([data-frame="gif"]) .list-scroll {
+      flex: none;
+      overflow: visible;
+      height: auto;
+    }
     body:not([data-frame="gif"]) .reader { display: none; }
     body:not([data-frame="gif"]).reading .reader {
       display: flex;
       position: fixed;
       inset: 0;
+      height: 100%;
+      height: 100dvh;
       z-index: 20;
+      min-height: 0;
     }
-    body:not([data-frame="gif"]) .back { display: inline-flex; }
+    body:not([data-frame="gif"]) .reader-bar {
+      display: flex;
+      flex: none;
+      align-items: center;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--line);
+      background: var(--paper);
+      z-index: 2;
+    }
+    body:not([data-frame="gif"]) .back { display: inline-flex; margin: 0; }
     body:not([data-frame="gif"]) .reader-scroll { padding: 12px 14px 8px; }
     body:not([data-frame="gif"]) .r-subject { font-size: 18px; margin: 0 0 12px; }
     body:not([data-frame="gif"]) .composer {
       padding: 8px 12px calc(10px + env(safe-area-inset-bottom));
     }
+    body:not([data-frame="gif"]) .compose-open {
+      display: block;
+      width: 100%;
+      margin-top: 4px;
+      border: 1px dashed var(--line);
+      background: var(--canvas);
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: left;
+      font-size: 14px;
+    }
+    body:not([data-frame="gif"]) .composer:not(.is-open) textarea,
+    body:not([data-frame="gif"]) .composer:not(.is-open) .composer-bar {
+      display: none;
+    }
+    body:not([data-frame="gif"]) .composer.is-open .compose-open { display: none; }
     body:not([data-frame="gif"]) .composer textarea { min-height: 64px; }
     body:not([data-frame="gif"]) .composer-from { display: none; }
     body:not([data-frame="gif"]) .splash-word { font-size: 34px; }
@@ -960,6 +1059,7 @@ const UI = {
     replyTo: (name) => "Reply to " + name,
     suggestLabel: "Suggested replies",
     placeholder: "Write to the client…",
+    writeOwn: "Write a reply",
     send: "Send",
     sentWhen: "Just now",
     fromUs: "Pavletić gradnja · upiti@pavletic-gradnja.hr",
@@ -1013,6 +1113,7 @@ const UI = {
     replyTo: (name) => "Odgovor za " + name,
     suggestLabel: "Predloženi odgovori",
     placeholder: "Napišite klijentu…",
+    writeOwn: "Napišite odgovor",
     send: "Pošalji",
     sentWhen: "Upravo sad",
     fromUs: "Pavletić gradnja · upiti@pavletic-gradnja.hr",
@@ -1603,7 +1704,13 @@ function render() {
     + '<input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="' + esc(u.search) + '" aria-label="' + esc(u.search) + '"></label>'
     + '<div class="right"><div class="today">' + esc(u.today) + "</div>"
     + '<div class="langs" role="group" aria-label="Language"><button type="button" data-set-lang="en"' + (lang === "en" ? ' class="on"' : "") + '>EN</button><button type="button" data-set-lang="hr"' + (lang === "hr" ? ' class="on"' : "") + ">HR</button></div>"
-    + '<div class="langs" role="group" aria-label="Theme"><button type="button" data-set-theme="light"' + (currentTheme() === "light" ? ' class="on"' : "") + ">" + esc(u.light) + '</button><button type="button" data-set-theme="dark"' + (currentTheme() === "dark" ? ' class="on"' : "") + ">" + esc(u.dark) + "</button></div></div>"
+    + '<div class="langs" role="group" aria-label="Theme">'
+    + '<button type="button" data-set-theme="light"' + (currentTheme() === "light" ? ' class="on"' : "") + ' aria-label="' + esc(u.light) + '">'
+    + '<svg class="theme-ico" width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" d="M8 1.6v1.5M8 12.9v1.5M1.6 8h1.5M12.9 8h1.5M3.3 3.3l1.1 1.1M11.6 11.6l1.1 1.1M3.3 12.7l1.1-1.1M11.6 4.4l1.1-1.1"/></svg>'
+    + '<span class="theme-lbl">' + esc(u.light) + "</span></button>"
+    + '<button type="button" data-set-theme="dark"' + (currentTheme() === "dark" ? ' class="on"' : "") + ' aria-label="' + esc(u.dark) + '">'
+    + '<svg class="theme-ico" width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" d="M13.2 10.2A5.4 5.4 0 0 1 5.8 2.8 5.6 5.6 0 1 0 13.2 10.2z"/></svg>'
+    + '<span class="theme-lbl">' + esc(u.dark) + "</span></button></div></div>"
     + "</header>"
     + '<section class="cards-wrap" aria-label="Results"><div class="cards">'
     + '<article class="card"><h2>' + esc(u.sentLabel) + '</h2><p class="num" id="num-sent">0</p><p class="sub on" id="sub-sent">' + esc(u.sentSub) + "</p></article>"
@@ -1712,16 +1819,24 @@ function composerHtml(m) {
   const u = ui();
   const ideas = replyIdeas(m);
   const draft = drafts[m.id + ":" + lang] || "";
+  const open = draft.trim() ? " is-open" : "";
   const chips = ideas.map((idea, i) =>
     '<button type="button" class="suggest' + (draft === idea.text ? " on" : "") + '" data-suggest="' + i + '">' + esc(idea.label) + "</button>"
   ).join("");
-  return '<form class="composer" id="composer">'
+  return '<form class="composer' + open + '" id="composer">'
     + '<div class="composer-label">' + esc(u.replyTo(m.name)) + "</div>"
     + '<div class="suggests" role="group" aria-label="' + esc(u.suggestLabel) + '">' + chips + "</div>"
+    + '<button type="button" class="compose-open" id="compose-open">' + esc(u.writeOwn) + "</button>"
     + '<textarea id="reply-box" rows="3" placeholder="' + esc(u.placeholder) + '">' + esc(draft) + "</textarea>"
     + '<div class="composer-bar"><span class="composer-from">' + esc(u.fromUs) + "</span>"
     + '<button type="submit" class="send" id="send-reply"' + (draft.trim() ? "" : " disabled") + ">" + esc(u.send) + "</button></div>"
     + "</form>";
+}
+function openComposer() {
+  const form = document.getElementById("composer");
+  if (form) form.classList.add("is-open");
+  const box = document.getElementById("reply-box");
+  if (box) box.focus();
 }
 function applySuggest(button) {
   const m = MAIL.find((item) => item.id === selectedId);
@@ -1734,7 +1849,7 @@ function applySuggest(button) {
   const send = document.getElementById("send-reply");
   if (send) send.disabled = false;
   document.querySelectorAll(".suggest").forEach((chip) => chip.classList.toggle("on", chip === button));
-  box.focus();
+  openComposer();
 }
 function sendReply() {
   const box = document.getElementById("reply-box");
@@ -1751,6 +1866,8 @@ function sendReply() {
   document.querySelectorAll(".suggest").forEach((chip) => chip.classList.remove("on"));
   const card = thread && thread.lastElementChild;
   if (card) card.scrollIntoView({ block: "nearest" });
+  const form = document.getElementById("composer");
+  if (form && phoneLayout()) form.classList.remove("is-open");
 }
 function currentTheme() {
   return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
@@ -1773,7 +1890,10 @@ function syncSplash() {
   if (loadText) loadText.textContent = ui().loading;
   const u = ui();
   document.querySelectorAll("[data-set-theme]").forEach((button) => {
-    button.textContent = button.dataset.setTheme === "dark" ? u.dark : u.light;
+    const label = button.querySelector(".theme-lbl");
+    const name = button.dataset.setTheme === "dark" ? u.dark : u.light;
+    if (label) label.textContent = name;
+    button.setAttribute("aria-label", name);
     button.classList.toggle("on", button.dataset.setTheme === currentTheme());
   });
   document.querySelectorAll("[data-set-lang]").forEach((button) => {
@@ -1806,19 +1926,32 @@ function startNet() {
     }
   };
   const resize = () => {
-    canvas.width = window.innerWidth * devicePixelRatio;
-    canvas.height = window.innerHeight * devicePixelRatio;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const cssW = Math.max(1, splash.clientWidth);
+    const cssH = Math.max(1, splash.clientHeight);
+    const bw = Math.round(cssW * dpr);
+    const bh = Math.round(cssH * dpr);
+    if (canvas.width !== bw) canvas.width = bw;
+    if (canvas.height !== bh) canvas.height = bh;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   };
   const tick = () => {
     if (splash.hidden || splash.classList.contains("out")) {
       netRaf = 0;
       return;
     }
-    const w = canvas.width;
-    const h = canvas.height;
+    const w = splash.clientWidth;
+    const h = splash.clientHeight;
+    if (!w || !h) {
+      netRaf = requestAnimationFrame(tick);
+      return;
+    }
+    ctx.setTransform(Math.min(window.devicePixelRatio || 1, 2), 0, 0, Math.min(window.devicePixelRatio || 1, 2), 0, 0);
     ctx.clearRect(0, 0, w, h);
     const line = "rgba(111,231,223,";
-    const minD = 0.028;
+    const minD = 26;
+    const linkD = 140;
+    const mouseR = 90;
     const maxSpd = 0.0009;
     for (let i = 0; i < netNodes.length; i++) {
       const a = netNodes[i];
@@ -1827,23 +1960,23 @@ function startNet() {
         a.vx += Math.cos(a.heading) * a.spd * 0.025;
         a.vy += Math.sin(a.heading) * a.spd * 0.025;
         if (netMouse.on) {
-          const dx = a.x - netMouse.x;
-          const dy = a.y - netMouse.y;
-          const dist = Math.sqrt(dx * dx + dy * dy) || 0.0001;
-          if (dist < 0.13) {
-            const push = (0.13 - dist) * 0.00014;
+          const dx = (a.x - netMouse.x) * w;
+          const dy = (a.y - netMouse.y) * h;
+          const dist = Math.hypot(dx, dy) || 0.0001;
+          if (dist < mouseR) {
+            const push = (mouseR - dist) / mouseR * 0.00012;
             a.vx += (dx / dist) * push;
             a.vy += (dy / dist) * push;
           }
         }
-        const spd = Math.sqrt(a.vx * a.vx + a.vy * a.vy);
+        const spd = Math.hypot(a.vx, a.vy);
         if (spd > maxSpd) {
           a.vx = (a.vx / spd) * maxSpd;
           a.vy = (a.vy / spd) * maxSpd;
         }
         a.x += a.vx;
         a.y += a.vy;
-        const near = netMouse.on && Math.hypot(a.x - netMouse.x, a.y - netMouse.y) < 0.13;
+        const near = netMouse.on && Math.hypot((a.x - netMouse.x) * w, (a.y - netMouse.y) * h) < mouseR;
         a.vx *= near ? 0.992 : 0.96;
         a.vy *= near ? 0.992 : 0.96;
         if (a.x < 0) { a.x = 0; a.vx = Math.abs(a.vx); a.heading = Math.PI - a.heading; }
@@ -1856,21 +1989,21 @@ function startNet() {
       const a = netNodes[i];
       for (let j = i + 1; j < netNodes.length; j++) {
         const b = netNodes[j];
-        const dx = a.x - b.x;
-        const dy = a.y - b.y;
-        const dist = Math.sqrt(dx * dx + dy * dy) || 0.0001;
+        const dx = (a.x - b.x) * w;
+        const dy = (a.y - b.y) * h;
+        const dist = Math.hypot(dx, dy) || 0.0001;
         if (!reduce && dist < minD) {
           const nx = dx / dist;
           const ny = dy / dist;
           const overlap = (minD - dist) * 0.12;
-          a.x += nx * overlap;
-          a.y += ny * overlap;
-          b.x -= nx * overlap;
-          b.y -= ny * overlap;
+          a.x += (nx * overlap) / w;
+          a.y += (ny * overlap) / h;
+          b.x -= (nx * overlap) / w;
+          b.y -= (ny * overlap) / h;
         }
-        if (dist < 0.16) {
-          ctx.strokeStyle = line + (0.22 * (1 - dist / 0.16)) + ")";
-          ctx.lineWidth = devicePixelRatio;
+        if (dist < linkD) {
+          ctx.strokeStyle = line + (0.22 * (1 - dist / linkD)) + ")";
+          ctx.lineWidth = 1;
           ctx.beginPath();
           ctx.moveTo(a.x * w, a.y * h);
           ctx.lineTo(b.x * w, b.y * h);
@@ -1882,7 +2015,7 @@ function startNet() {
       const a = netNodes[i];
       ctx.fillStyle = "rgba(111,231,223,0.7)";
       ctx.beginPath();
-      ctx.arc(a.x * w, a.y * h, 2.2 * devicePixelRatio, 0, Math.PI * 2);
+      ctx.arc(a.x * w, a.y * h, 2.2, 0, Math.PI * 2);
       ctx.fill();
     }
     netRaf = requestAnimationFrame(tick);
@@ -1891,13 +2024,15 @@ function startNet() {
     splash.dataset.net = "1";
     window.addEventListener("pointermove", (e) => {
       if (splash.hidden || splash.classList.contains("out")) return;
-      netMouse.x = e.clientX / window.innerWidth;
-      netMouse.y = e.clientY / window.innerHeight;
+      const box = splash.getBoundingClientRect();
+      netMouse.x = (e.clientX - box.left) / box.width;
+      netMouse.y = (e.clientY - box.top) / box.height;
       netMouse.on = true;
       splash.style.setProperty("--mx", (netMouse.x - 0.5).toFixed(3));
       splash.style.setProperty("--my", (netMouse.y - 0.5).toFixed(3));
     }, { passive: true });
     window.addEventListener("resize", resize);
+    if (window.ResizeObserver) new ResizeObserver(resize).observe(splash);
   }
   if (netRaf) return;
   resize();
@@ -1971,8 +2106,8 @@ function select(id, animate) {
   const sent = (sentById[m.id] || []).map((text) => sentCard(text, false)).join("");
   const reader = document.getElementById("reader");
   reader.innerHTML =
-    '<div class="reader-scroll">'
-    + '<button type="button" class="back">‹ ' + esc(u.inbox) + "</button>"
+    '<div class="reader-bar"><button type="button" class="back">‹ ' + esc(u.inbox) + "</button></div>"
+    + '<div class="reader-scroll">'
     + '<h2 class="r-subject">' + esc(copy.subject) + "</h2>"
     + '<div class="thread">' + firm + client + sent + "</div>"
     + note
@@ -2061,6 +2196,16 @@ function arrive(id) {
   flash();
   playMailSound();
 }
+function pinChrome() {
+  if (!phoneLayout()) {
+    const side = document.querySelector(".sidebar");
+    if (side) side.style.top = "";
+    return;
+  }
+  const top = document.querySelector(".top");
+  const side = document.querySelector(".sidebar");
+  if (top && side) side.style.top = top.offsetHeight + "px";
+}
 function boot() {
   const gen = ++bootGen;
   clearTimers();
@@ -2078,6 +2223,7 @@ function boot() {
   const goal = targets();
   shown = frame === "live" ? { sent: 0, revived: 0, revenue: 0 } : { sent: goal.sent, revived: goal.revived, revenue: goal.revenue };
   render();
+  pinChrome();
   paintNumbers();
   if (frame !== "live") document.querySelectorAll(".sub").forEach((el) => el.classList.add("on"));
   select(frame === "still" ? "elena" : "katarina", false);
@@ -2122,6 +2268,10 @@ function bind() {
       document.body.classList.remove("reading");
       return;
     }
+    if (e.target.closest("#compose-open")) {
+      openComposer();
+      return;
+    }
     const nav = e.target.closest(".nav");
     if (nav) { setFilter(nav.dataset.filter); return; }
     const row = e.target.closest(".row");
@@ -2151,6 +2301,7 @@ function bind() {
     }
   });
   window.addEventListener("hashchange", boot);
+  window.addEventListener("resize", pinChrome);
 }
 bind();
 boot();

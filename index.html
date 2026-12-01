@@ -583,6 +583,16 @@
     min-height: 0;
     background: var(--paper);
   }
+  .reader-idle {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    padding: 32px 28px;
+    color: var(--faint);
+    font-size: 14px;
+    font-weight: 550;
+    text-align: center;
+  }
   .reader-scroll {
     flex: 1 1 0;
     min-height: 0;
@@ -1517,6 +1527,7 @@ const UI = {
     status: "Working in the background",
     statusDone: "Demo complete",
     openGoran: "Open Goran’s reply",
+    pickMail: "Select a message",
     today: "Tue 1 Dec",
     search: "Search this inbox",
     searchShort: "Search",
@@ -1636,6 +1647,7 @@ const UI = {
     status: "Radi u pozadini",
     statusDone: "Demo završen",
     openGoran: "Otvori Goranov odgovor",
+    pickMail: "Odaberi poruku",
     today: "uto, 1. pro.",
     search: "Pretraži sandučić",
     searchShort: "Traži",
@@ -2276,7 +2288,7 @@ let audioCtx = null;
 let netRaf = 0;
 let netNodes = [];
 let netMouse = { x: 0.5, y: 0.5, on: false };
-let session = { goranReply: false, demoDone: false };
+let session = { goranReply: false, demoDone: false, goranOpened: false };
 
 function ui() { return UI[lang]; }
 function isRevived(m) {
@@ -2408,7 +2420,7 @@ function render() {
       + "</button>";
   }).join("");
   const statusText = session.demoDone ? u.statusDone : u.status;
-  const showOpenGoran = frame === "live" && session.demoDone && selectedId !== "goran";
+  const showOpenGoran = frame === "live" && session.demoDone && !session.goranOpened && selectedId !== "goran";
 
   document.getElementById("app").innerHTML =
     '<header class="top">'
@@ -2930,8 +2942,22 @@ function beginLive() {
   later(() => reviveGoran(), 9000);
   later(() => document.body.classList.remove("reveal"), 1500);
 }
+function clearSelection() {
+  selectedId = null;
+  document.querySelectorAll(".row.selected").forEach((row) => row.classList.remove("selected"));
+  document.body.classList.remove("reading");
+  const reader = document.getElementById("reader");
+  if (reader) reader.innerHTML = '<div class="reader-idle">' + esc(ui().pickMail) + "</div>";
+  syncDemoChrome();
+  if (phoneLayout()) pinChrome();
+}
 function select(id, animate) {
+  if (!id) {
+    clearSelection();
+    return;
+  }
   selectedId = id;
+  if (id === "goran" && session.goranReply) session.goranOpened = true;
   unread.delete(id);
   document.querySelectorAll(".row").forEach((row) => {
     row.classList.toggle("selected", row.dataset.id === id);
@@ -2939,6 +2965,10 @@ function select(id, animate) {
   });
   syncDemoChrome();
   const m = MAIL.find((item) => item.id === id);
+  if (!m) {
+    clearSelection();
+    return;
+  }
   const u = ui();
   const copy = threadCopy(m);
   const revived = isRevived(m);
@@ -3153,13 +3183,13 @@ function syncDemoChrome() {
   if (status) status.classList.toggle("is-done", !!session.demoDone);
   const btn = document.getElementById("open-goran");
   if (btn) {
-    const show = frame === "live" && session.demoDone && selectedId !== "goran";
+    const show = frame === "live" && session.demoDone && !session.goranOpened && selectedId !== "goran";
     btn.hidden = !show;
     btn.textContent = u.openGoran;
   }
 }
 function openGoranReply() {
-  if (!(frame === "live" && session.demoDone)) return;
+  if (!(frame === "live" && session.demoDone) || session.goranOpened) return;
   query = "";
   const box = document.getElementById("q");
   const wrap = document.getElementById("search-wrap");
@@ -3167,6 +3197,7 @@ function openGoranReply() {
   if (wrap) wrap.classList.remove("is-open");
   if (filter === "waiting") setFilter("all");
   else syncVisibility();
+  session.goranOpened = true;
   select("goran");
   syncDemoChrome();
 }
@@ -3263,6 +3294,7 @@ function reviveGoran() {
   if (!m || !arrived.has(m.id)) return;
   session.goranReply = true;
   session.demoDone = true;
+  if (selectedId === "goran") session.goranOpened = true;
   markUnread(m.id);
   const row = paintRow(m);
   applySort();
@@ -3338,7 +3370,8 @@ function switchLang(next) {
     paintNumbers();
     document.querySelectorAll(".sub").forEach((el) => el.classList.add("on"));
     if (keepId) select(keepId, false);
-    if (reading) document.body.classList.add("reading");
+    else clearSelection();
+    if (reading && keepId) document.body.classList.add("reading");
     const box = document.getElementById("q");
     const wrap = document.getElementById("search-wrap");
     if (box && query) {
@@ -3372,8 +3405,9 @@ function boot() {
   sort = "newest";
   query = "";
   started = false;
-  session = { goranReply: false, demoDone: false };
+  session = { goranReply: false, demoDone: false, goranOpened: false };
   unread = new Set();
+  selectedId = null;
   document.documentElement.lang = lang;
   document.body.classList.remove("reading");
   document.body.dataset.frame = frame;
@@ -3387,7 +3421,9 @@ function boot() {
   pinChrome();
   paintNumbers();
   if (frame !== "live") document.querySelectorAll(".sub").forEach((el) => el.classList.add("on"));
-  select(frame === "still" ? "elena" : "katarina", false);
+  if (frame === "still") select("elena", false);
+  else if (frame === "gif") select("katarina", false);
+  else clearSelection();
   syncMenuLabel();
   if (frame === "live") {
     document.documentElement.classList.remove("no-splash");

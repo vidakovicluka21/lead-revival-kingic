@@ -27,16 +27,17 @@ A tiny script in the head adds `html.no-splash` before paint when the hash conta
 
 These are derived from the `MAIL` array. Do not hardcode a second set of totals.
 
-- Emails sent stay at 164.
-- Nine revived threads. Amounts sum to 130700.
-- Two of those arrive later: Stjepan 12400, Elena 7800.
-- Before those two: 7 revived, revenue 110500.
-- After Stjepan: 8 and 122900.
-- Final: 9 and 130700.
-- The six follow-ups have no euro amount. A waiting mail must not contain `€`.
+- Mid-range demo economics (realistic small-business month): emails sent stay at 64.
+- Five revived threads with euro amounts. Amounts sum to 5000.
+- Two of those arrive later: Stjepan 1100, Elena 900.
+- Before those two: 3 revived, revenue 3000 (Katarina 950, Dario 1150, Ivana 900).
+- After Stjepan: 4 and 4100.
+- Final valued: 5 and 5000.
+- The remaining threads are follow-ups with no euro amount (including Filip, Marina, Petar, Ana). A waiting mail must not contain `€`.
+- Goran’s live reply still appears without a listed amount; revenue stays 5000.
 - On arrival, counters snap to `targets()`. They must not tween through a wrong total.
-- `window.__audit` must stay `[]`. `audit()` checks the revived count, the sum, and that each revived body plus quote contains the formatted amount.
-- Money format: English `€100,440`, Croatian `100.440 €`.
+- `window.__audit` must stay `[]`. `audit()` checks the revived count (5), the sum (5000), and that each revived body plus quote contains the formatted amount.
+- Money format: English `€1,150`, Croatian `1.150 €`.
 
 ## Behaviour that is already decided
 
@@ -75,7 +76,7 @@ Until that exists, update production only with Wrangler from this folder. The ma
 
 `lead-revival-en.png`, `lead-revival-hr.png`, `lead-revival-en.gif`, and `lead-revival-hr.gif` are stale. They show the old warm palette, from before Satoshi, the splash, the thread layout, the composer, and the mobile layout. Do not regenerate them unless Luka asks.
 
-If he does: PNG under 300 KB, cards plus the top of the inbox, one per language, from the still hash. GIF 600 px wide, 6–8 seconds, under 1 MB, one per language. The first GIF frame must already show the real pre-arrival numbers (164 / 7 / 110500), not zero. Still and gif hashes must not show the splash or the language switch. Capture that worked before: Playwright with installed Edge (`channel="msedge"`), Pillow, and the imageio-ffmpeg binary. PowerShell rejects `&&` and `\"` inside `python -c`. Write a `.py` file, run it, delete it.
+If he does: PNG under 300 KB, cards plus the top of the inbox, one per language, from the still hash. GIF 600 px wide, 6–8 seconds, under 1 MB, one per language. The first GIF frame must already show the real pre-arrival numbers (64 / 3 / 3000), not zero. Still and gif hashes must not show the splash or the language switch. Capture that worked before: Playwright with installed Edge (`channel="msedge"`), Pillow, and the imageio-ffmpeg binary. PowerShell rejects `&&` and `\"` inside `python -c`. Write a `.py` file, run it, delete it.
 
 ## Leave alone unless asked
 

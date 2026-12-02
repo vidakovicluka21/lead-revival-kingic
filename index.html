@@ -618,6 +618,49 @@
     letter-spacing: -0.02em;
     line-height: 1.25;
   }
+  .r-subject:has(+ .enquiry-evidence) { margin-bottom: 10px; }
+  .enquiry-evidence {
+    margin: 0 0 14px;
+    padding: 8px 0 0;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+  }
+  .enquiry-evidence-title {
+    margin: 0 0 4px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+  .enquiry-evidence-reason {
+    margin: 0 0 6px;
+    font-size: 12.5px;
+    line-height: 1.4;
+    font-weight: 550;
+    color: var(--muted);
+  }
+  .enquiry-evidence-quote {
+    margin: 0;
+    padding: 0 0 0 10px;
+    border-left: 2px solid rgba(0, 53, 71, 0.18);
+    font-size: 12px;
+    line-height: 1.4;
+    font-weight: 500;
+    color: var(--faint);
+  }
+  .enquiry-evidence-quote cite {
+    display: block;
+    margin-bottom: 2px;
+    font-style: normal;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    color: var(--faint);
+  }
+  html[data-theme="dark"] .enquiry-evidence-quote {
+    border-left-color: rgba(111, 231, 223, 0.22);
+  }
   .thread { width: 100%; display: flex; flex-direction: column; gap: 12px; }
   .msg {
     border: 1px solid var(--line);
@@ -766,6 +809,7 @@
   body[data-frame="gif"] .reader-scroll { padding: 12px 14px 10px; overflow: hidden; }
   body[data-frame="gif"] .composer { display: none; }
   body[data-frame="gif"] .r-subject { font-size: 16px; margin: 0 0 8px; }
+  body[data-frame="gif"] .enquiry-evidence { display: none; }
   body[data-frame="gif"] .msg.firm,
   body[data-frame="gif"] .waiting-note { display: none; }
   body[data-frame="gif"] .msg { padding: 8px 10px 2px; }
@@ -1082,11 +1126,13 @@
     to { opacity: 1; transform: none; }
   }
   .reader.is-opening .r-subject,
+  .reader.is-opening .enquiry-evidence,
   .reader.is-opening .msg,
   .reader.is-opening .waiting-note,
   .reader.is-opening .composer {
     animation: openMail 420ms cubic-bezier(.16, 1, .3, 1) both;
   }
+  .reader.is-opening .enquiry-evidence { animation-delay: 30ms; }
   .reader.is-opening .msg.firm { animation-delay: 50ms; }
   .reader.is-opening .msg.client { animation-delay: 110ms; }
   .reader.is-opening .waiting-note { animation-delay: 90ms; }
@@ -1499,6 +1545,11 @@
     }
     body:not([data-frame="gif"]) .reader-scroll { padding: 12px 14px 8px; }
     body:not([data-frame="gif"]) .r-subject { font-size: 18px; margin: 0 0 12px; }
+    body:not([data-frame="gif"]) .r-subject:has(+ .enquiry-evidence) { margin-bottom: 6px; }
+    body:not([data-frame="gif"]) .enquiry-evidence { margin: 0 0 8px; padding-top: 5px; }
+    body:not([data-frame="gif"]) .enquiry-evidence-title { margin-bottom: 2px; font-size: 10.5px; }
+    body:not([data-frame="gif"]) .enquiry-evidence-reason { margin-bottom: 3px; font-size: 11.5px; line-height: 1.35; }
+    body:not([data-frame="gif"]) .enquiry-evidence-quote { font-size: 11px; line-height: 1.35; padding-left: 8px; }
     body:not([data-frame="gif"]) .composer {
       padding: 8px 12px calc(10px + env(safe-area-inset-bottom));
     }
@@ -1612,6 +1663,8 @@ const UI = {
     tagline: "Old leads, written to again.",
     simNote: "A simulation of following up on old enquiries.",
     quote: "Our follow-up",
+    evidenceTitle: "Why this enquiry was picked",
+    evidenceFromFollowUp: "From the follow-up",
     roleUs: "Company",
     roleThem: "Client",
     sentTo: (name) => "to " + name,
@@ -1734,6 +1787,8 @@ const UI = {
     tagline: "Stari upiti, opet kontaktirani.",
     simNote: "Simulacija ponovnog javljanja na stare upite.",
     quote: "Naš podsjetnik",
+    evidenceTitle: "Zašto je upit odabran",
+    evidenceFromFollowUp: "Iz podsjetnika",
     roleUs: "Firma",
     roleThem: "Klijent",
     sentTo: (name) => "za " + name,
@@ -2320,6 +2375,30 @@ const GORAN_REPLY = {
       "Vodoinstalater je prošli tjedan napokon pomaknuo vertikalni vod. Spremni smo nastaviti s kupaonicom u Sesvetama ako još imate tu zimsku rupu.",
       "Goran Ivić"
     ]
+  }
+};
+
+/* Exact quotes must match the firm follow-up already shown in the thread. */
+const ENQUIRY_EVIDENCE = {
+  katarina: {
+    en: {
+      reason: "You already surveyed the terrace and fence in Velika Gorica in August — worth writing while December was still possible.",
+      quote: "In August we looked at the ~22 m² thermo-ash deck and the street fence in Velika Gorica, with one pedestrian gate — €8,900."
+    },
+    hr: {
+      reason: "U kolovozu ste već gledali terasu i ogradu u Velikoj Gorici — podsjetnik je imao smisla dok još stigne prosinac.",
+      quote: "U kolovozu smo gledali termo-jasen deking od ~22 m² i ogradu prema ulici u Velikoj Gorici, s jednim pješačkim vratima — 8.900 €."
+    }
+  },
+  goran: {
+    en: {
+      reason: "The Sesvete bathroom from February was still waiting on the stack move — winter timing was still open.",
+      quote: "In February we looked at the bathroom in Sesvete: strip-out, waterproofing and tiles. You were waiting on the plumber to move the stack."
+    },
+    hr: {
+      reason: "Kupaonica u Sesvetama iz veljače još je čekala pomicanje voda — zimski termin je bio otvoren.",
+      quote: "U veljači smo gledali kupaonicu u Sesvetama: rušenje, hidroizolacija i pločice. Čekali ste da se pomakne vertikalni vod."
+    }
   }
 };
 
@@ -3017,6 +3096,19 @@ function clearSelection() {
   syncDemoChrome();
   if (phoneLayout()) pinChrome();
 }
+function enquiryEvidenceHtml(m) {
+  const entry = ENQUIRY_EVIDENCE[m.id];
+  if (!entry) return "";
+  const data = entry[lang];
+  if (!data) return "";
+  const u = ui();
+  return '<aside class="enquiry-evidence" aria-label="' + esc(u.evidenceTitle) + '">'
+    + '<p class="enquiry-evidence-title">' + esc(u.evidenceTitle) + "</p>"
+    + '<p class="enquiry-evidence-reason">' + esc(data.reason) + "</p>"
+    + '<blockquote class="enquiry-evidence-quote"><cite>' + esc(u.evidenceFromFollowUp) + "</cite>"
+    + esc(data.quote) + "</blockquote>"
+    + "</aside>";
+}
 function select(id, animate) {
   if (!id) {
     clearSelection();
@@ -3060,6 +3152,7 @@ function select(id, animate) {
     + "</div>"
     + '<div class="reader-scroll">'
     + '<h2 class="r-subject">' + esc(copy.subject) + "</h2>"
+    + enquiryEvidenceHtml(m)
     + '<div class="thread">' + firm + client + sent + "</div>"
     + note
     + "</div>"
